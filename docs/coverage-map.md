@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-ecology.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 4. Other Lean work covers 2. Neither covers (the gap) 44. Total 50.
+Counts: Science in Lean covers 8. Other Lean work covers 2. Neither covers (the gap) 40. Total 50.
 
 ## Populations (8)
 
@@ -13,10 +13,10 @@ Counts: Science in Lean covers 4. Other Lean work covers 2. Neither covers (the 
 | 2 | Exponential growth doubling | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02, expPop, expPop_zero, expPop_one_doubling, expPop_two_doublings, expPop_step, expPop_example, expPop_example_one |
 | 3 | Logistic growth limit | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02, logisticStep, logisticIter, logisticStep_at_capacity, logisticStep_le_capacity, logisticStep_ge_self, logisticStep_gap_not_wider, logisticIter_le_capacity, logisticIter_ge_start |
 | 4 | Age structure and growth | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02, AgeClasses, AgeClasses.total, ageStep, totalPopulation, ageStep_juveniles, ageStep_adults, ageStep_total, ageStep_adults_ge, totalPopulation_cons |
-| 5 | Mark-recapture population estimate | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 6 | Metapopulation patch rescue | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 7 | Allee effect threshold | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 8 | Life table survival curve | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 5 | Mark-recapture population estimate | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave2, lincolnEstimate, lincolnEstimate_mul_recaptured, recaptured_mul_lincolnEstimate, lincolnEstimate_all_recaptured, lincolnEstimate_zero_recaptured, lincolnEstimate_example, lincolnEstimate_example_two |
+| 6 | Metapopulation patch rescue | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave2, rescueStep, rescueStep_le_total, rescueStep_ge_occupied, rescueStep_full, rescueStep_no_rescue, rescueStep_example, rescueStep_example_cap |
+| 7 | Allee effect threshold | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave2, alleeStep, alleeStep_of_le, alleeStep_lt_of_le, alleeStep_of_gt, alleeStep_gt_of_gt, alleeStep_zero, alleeStep_example_below, alleeStep_example_above |
+| 8 | Life table survival curve | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave2, lifeStep, lifeStep_le, lifeStep_eq, survivalCurve, survivalCurve_head, survivalCurve_length, survivalCurve_all_le, survivalCurve_example, survivalCurve_example_no_deaths |
 
 ## Interactions between species (7)
 
