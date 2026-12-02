@@ -3,16 +3,16 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-ecology.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 1. Other Lean work covers 2. Neither covers (the gap) 47. Total 50.
+Counts: Science in Lean covers 4. Other Lean work covers 2. Neither covers (the gap) 44. Total 50.
 
 ## Populations (8)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
 | 1 | Population count, one birth step | Science in Lean covers | richardsondx/lean-ecology, Floor.lean landed file, Population.oneBirth adds exactly one individual, proved |
-| 2 | Exponential growth doubling | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 3 | Logistic growth limit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 4 | Age structure and growth | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 2 | Exponential growth doubling | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02, expPop, expPop_zero, expPop_one_doubling, expPop_two_doublings, expPop_step, expPop_example, expPop_example_one |
+| 3 | Logistic growth limit | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02, logisticStep, logisticIter, logisticStep_at_capacity, logisticStep_le_capacity, logisticStep_ge_self, logisticStep_gap_not_wider, logisticIter_le_capacity, logisticIter_ge_start |
+| 4 | Age structure and growth | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02, AgeClasses, AgeClasses.total, ageStep, totalPopulation, ageStep_juveniles, ageStep_adults, ageStep_total, ageStep_adults_ge, totalPopulation_cons |
 | 5 | Mark-recapture population estimate | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 6 | Metapopulation patch rescue | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 7 | Allee effect threshold | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |

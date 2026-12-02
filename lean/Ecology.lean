@@ -1,4 +1,5 @@
 import Ecology.Floor
+import Ecology.Core
 
 /-!
 # lean-ecology
