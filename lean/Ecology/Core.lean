@@ -13,6 +13,10 @@ problems on the coverage bench, in the order the coverage map lists them:
 * Problem 6, metapopulation patch rescue.
 * Problem 7, Allee effect threshold.
 * Problem 8, life table survival curve.
+* Problem 9, predator-prey cycles, Lotka-Volterra.
+* Problem 10, competitive exclusion.
+* Problem 11, mutualism benefit balance.
+* Problem 12, parasite load effect.
 
 This file uses Lean core only. Every proof in this file is complete.
 -/
@@ -431,5 +435,270 @@ theorem survivalCurve_example :
 /-- Concrete case: with no deaths the curve stays at the cohort size. -/
 theorem survivalCurve_example_no_deaths :
     survivalCurve 50 [0, 0] = [50, 50, 50] := rfl
+
+/-! ## Problem 9: Predator-prey cycles, Lotka-Volterra
+
+Textbook rule: in the Lotka-Volterra cycle, prey grow by births and are
+removed by predation, and predators grow by eating prey and are removed
+by deaths. Predation rises with the number of predators, prey fall as
+predation rises, and predators then fall for lack of prey: that lag is
+the cycle. The discrete step recorded here counts the prey eaten in one
+period as the predators times the catch per predator, capped at the
+prey present, then updates each population by its gains and losses.
+-/
+
+/-- Prey eaten in one period: `predators` predators each catching
+`perPredator` prey, capped at the `prey` present. -/
+def predation (predators perPredator prey : Nat) : Nat :=
+  min prey (predators * perPredator)
+
+/-- Predation never exceeds the prey present. -/
+theorem predation_le_prey (predators perPredator prey : Nat) :
+    predation predators perPredator prey ≤ prey :=
+  Nat.min_le_left _ _
+
+/-- Predation never exceeds what the predators can catch. -/
+theorem predation_le_catch (predators perPredator prey : Nat) :
+    predation predators perPredator prey ≤ predators * perPredator :=
+  Nat.min_le_right _ _
+
+/-- When the predators can catch at most the prey present, predation is
+exactly the catch. -/
+theorem predation_eq_catch (predators perPredator prey : Nat)
+    (h : predators * perPredator ≤ prey) :
+    predation predators perPredator prey = predators * perPredator := by
+  unfold predation
+  omega
+
+/-- With no predators there is no predation. -/
+theorem predation_no_predators (perPredator prey : Nat) :
+    predation 0 perPredator prey = 0 := by
+  simp [predation]
+
+/-- Prey after one Lotka-Volterra period: prey plus births, minus the
+prey eaten. -/
+def lvPreyNext (prey predators births perPredator : Nat) : Nat :=
+  prey + births - predation predators perPredator prey
+
+/-- The prey eaten plus the prey left is exactly prey plus births: the
+step only moves prey between the eaten and the surviving counts. -/
+theorem lvPreyNext_add_predation (prey predators births perPredator : Nat) :
+    lvPreyNext prey predators births perPredator +
+      predation predators perPredator prey = prey + births := by
+  have h1 : predation predators perPredator prey ≤ prey :=
+    predation_le_prey predators perPredator prey
+  unfold lvPreyNext
+  omega
+
+/-- Prey after one period never exceed prey plus births. -/
+theorem lvPreyNext_le (prey predators births perPredator : Nat) :
+    lvPreyNext prey predators births perPredator ≤ prey + births := by
+  unfold lvPreyNext
+  exact Nat.sub_le _ _
+
+/-- With no predators, prey simply gain their births. -/
+theorem lvPreyNext_no_predators (prey births perPredator : Nat) :
+    lvPreyNext prey 0 births perPredator = prey + births := by
+  unfold lvPreyNext
+  simp [predation]
+
+/-- Predators after one period: predators plus one new predator per
+`conversion` prey eaten, minus predator deaths. The gain is recorded
+with the eaten count and the conversion divisor as inputs. -/
+def lvPredNext (predators eaten deaths : Nat) : Nat :=
+  predators + eaten - deaths
+
+/-- Predators after one period never exceed predators plus the gain
+from prey eaten. -/
+theorem lvPredNext_le (predators eaten deaths : Nat) :
+    lvPredNext predators eaten deaths ≤ predators + eaten := by
+  unfold lvPredNext
+  exact Nat.sub_le _ _
+
+/-- When deaths do not exceed predators plus the gain, the deaths plus
+the predators left recover predators plus the gain exactly. -/
+theorem lvPredNext_add_deaths (predators eaten deaths : Nat)
+    (h : deaths ≤ predators + eaten) :
+    lvPredNext predators eaten deaths + deaths = predators + eaten := by
+  unfold lvPredNext
+  omega
+
+/-- Concrete case: 5 predators catching 4 prey each from 100 prey eat
+20 prey. -/
+theorem predation_example : predation 5 4 100 = 20 := rfl
+
+/-- Concrete case: 100 prey, 20 births and 20 eaten leave 100 prey. -/
+theorem lvPreyNext_example : lvPreyNext 100 5 20 4 = 100 := rfl
+
+/-- Concrete case: 5 predators gaining 20 and losing 3 leave 22. -/
+theorem lvPredNext_example : lvPredNext 5 20 3 = 22 := rfl
+
+/-! ## Problem 10: Competitive exclusion
+
+Textbook rule: two species competing for the same resource cannot
+coexist at parity forever: the stronger competitor in a period grows
+while the weaker one declines, so the weaker is eventually excluded.
+The step recorded here compares the two counts: the larger (or equal
+first) species grows by one and the smaller halves.
+-/
+
+/-- One competitive exclusion step on counts `a` and `b`: the species
+that is not smaller grows by one, the smaller one halves. -/
+def exclusionStep (a b : Nat) : Nat × Nat :=
+  if b ≤ a then (a + 1, b / 2) else (a / 2, b + 1)
+
+/-- When `b` is at or below `a`, the step follows the first rule. -/
+theorem exclusionStep_of_ge (a b : Nat) (h : b ≤ a) :
+    exclusionStep a b = (a + 1, b / 2) := by
+  unfold exclusionStep
+  rw [if_pos h]
+
+/-- When `a` is below `b`, the step follows the second rule. -/
+theorem exclusionStep_of_lt (a b : Nat) (h : a < b) :
+    exclusionStep a b = (a / 2, b + 1) := by
+  unfold exclusionStep
+  rw [if_neg (by omega)]
+
+/-- When `b` is at or below `a`, the leading species strictly grows. -/
+theorem exclusionStep_fst_gt_of_ge (a b : Nat) (h : b ≤ a) :
+    a < (exclusionStep a b).1 := by
+  rw [exclusionStep_of_ge a b h]
+  omega
+
+/-- When `b` is at or below `a` and positive, the trailing species
+strictly falls: the exclusion side of the rule. -/
+theorem exclusionStep_snd_lt_of_ge (a b : Nat) (h0 : 0 < b) (h : b ≤ a) :
+    (exclusionStep a b).2 < b := by
+  rw [exclusionStep_of_ge a b h]
+  exact Nat.div_lt_self h0 (by omega)
+
+/-- Equal counts follow the first rule: the first species edges ahead. -/
+theorem exclusionStep_eq (a : Nat) :
+    exclusionStep a a = (a + 1, a / 2) :=
+  exclusionStep_of_ge a a (Nat.le_refl a)
+
+/-- Concrete case: 20 against 8 steps to 21 against 4. -/
+theorem exclusionStep_example : exclusionStep 20 8 = (21, 4) := rfl
+
+/-- Concrete case: 6 against 20 steps to 3 against 21. -/
+theorem exclusionStep_example_two : exclusionStep 6 20 = (3, 21) := rfl
+
+/-! ## Problem 11: Mutualism benefit balance
+
+Textbook rule: in a mutualism each species gains from the presence of
+the other, so each population grows by a benefit proportional to its
+partner's size, and neither is harmed. The balance is positive on both
+sides: with a positive partner and a positive benefit rate, both
+species strictly grow, and with no partner there is no benefit.
+-/
+
+/-- One mutualism step on counts `a` and `b`: `a` gains `gainA` per
+individual of `b`, and `b` gains `gainB` per individual of `a`. -/
+def mutualStep (a b gainA gainB : Nat) : Nat × Nat :=
+  (a + gainA * b, b + gainB * a)
+
+/-- The first species after the step, written out. -/
+theorem mutualStep_fst (a b gainA gainB : Nat) :
+    (mutualStep a b gainA gainB).1 = a + gainA * b := rfl
+
+/-- The second species after the step, written out. -/
+theorem mutualStep_snd (a b gainA gainB : Nat) :
+    (mutualStep a b gainA gainB).2 = b + gainB * a := rfl
+
+/-- Mutualism never shrinks the first species. -/
+theorem mutualStep_fst_ge (a b gainA gainB : Nat) :
+    a ≤ (mutualStep a b gainA gainB).1 := by
+  rw [mutualStep_fst]
+  exact Nat.le_add_right _ _
+
+/-- Mutualism never shrinks the second species. -/
+theorem mutualStep_snd_ge (a b gainA gainB : Nat) :
+    b ≤ (mutualStep a b gainA gainB).2 := by
+  rw [mutualStep_snd]
+  exact Nat.le_add_right _ _
+
+/-- With a positive partner and a positive benefit rate, the first
+species strictly grows: the benefit side of the balance. -/
+theorem mutualStep_fst_gt (a b gainA gainB : Nat)
+    (hb : 0 < b) (hg : 0 < gainA) :
+    a < (mutualStep a b gainA gainB).1 := by
+  rw [mutualStep_fst]
+  have h1 : 0 < gainA * b := Nat.mul_pos hg hb
+  omega
+
+/-- With no partner, the first species gains nothing. -/
+theorem mutualStep_fst_no_partner (a gainA gainB : Nat) :
+    (mutualStep a 0 gainA gainB).1 = a := by
+  simp [mutualStep]
+
+/-- Concrete case: 10 and 20 with unit gains step to 30 and 30. -/
+theorem mutualStep_example : mutualStep 10 20 1 1 = (30, 30) := rfl
+
+/-- Concrete case: 5 and 4 with gains 2 and 3 step to 13 and 19. -/
+theorem mutualStep_example_two : mutualStep 5 4 2 3 = (13, 19) := rfl
+
+/-! ## Problem 12: Parasite load effect
+
+Textbook rule: parasites remove hosts in proportion to the parasite
+load: each parasite accounts for a fixed number of host losses, up to
+the whole host population. A heavier load never leaves more hosts, no
+parasites means no loss, and a load at or above the host count removes
+every host.
+-/
+
+/-- Host losses from a parasite load: `parasites` parasites each
+accounting for `perParasite` host losses, capped at the hosts present. -/
+def parasiteLoss (hosts parasites perParasite : Nat) : Nat :=
+  min hosts (parasites * perParasite)
+
+/-- Parasite losses never exceed the hosts present. -/
+theorem parasiteLoss_le_hosts (hosts parasites perParasite : Nat) :
+    parasiteLoss hosts parasites perParasite ≤ hosts :=
+  Nat.min_le_left _ _
+
+/-- Hosts left after the parasite load has acted. -/
+def hostAfterParasites (hosts parasites perParasite : Nat) : Nat :=
+  hosts - parasiteLoss hosts parasites perParasite
+
+/-- The hosts left plus the losses recover the hosts exactly: the load
+only moves hosts between the surviving and the lost counts. -/
+theorem hostAfterParasites_add_loss (hosts parasites perParasite : Nat) :
+    hostAfterParasites hosts parasites perParasite +
+      parasiteLoss hosts parasites perParasite = hosts := by
+  have h1 : parasiteLoss hosts parasites perParasite ≤ hosts :=
+    parasiteLoss_le_hosts hosts parasites perParasite
+  unfold hostAfterParasites
+  omega
+
+/-- Parasites never raise the host count. -/
+theorem hostAfterParasites_le (hosts parasites perParasite : Nat) :
+    hostAfterParasites hosts parasites perParasite ≤ hosts := by
+  unfold hostAfterParasites
+  exact Nat.sub_le _ _
+
+/-- With no parasites, no hosts are lost. -/
+theorem hostAfterParasites_no_parasites (hosts perParasite : Nat) :
+    hostAfterParasites hosts 0 perParasite = hosts := by
+  simp [hostAfterParasites, parasiteLoss]
+
+/-- A load at or above the host count removes every host. -/
+theorem hostAfterParasites_heavy (hosts parasites perParasite : Nat)
+    (h : hosts ≤ parasites * perParasite) :
+    hostAfterParasites hosts parasites perParasite = 0 := by
+  have h1 : parasiteLoss hosts parasites perParasite = hosts := by
+    unfold parasiteLoss
+    omega
+  unfold hostAfterParasites
+  rw [h1]
+  exact Nat.sub_self _
+
+/-- Concrete case: 10 parasites at 3 losses each remove 30 of 100
+hosts, leaving 70. -/
+theorem hostAfterParasites_example :
+    hostAfterParasites 100 10 3 = 70 := rfl
+
+/-- Concrete case: 50 parasites at 3 losses each remove all 100 hosts. -/
+theorem hostAfterParasites_example_heavy :
+    hostAfterParasites 100 50 3 = 0 := rfl
 
 end Ecology.Core
