@@ -6,6 +6,16 @@
 
 Ecology in Lean: checked definitions for populations, food webs, diversity, and extinction risk.
 
+## Where it sits
+
+| **UPSTREAM** · [Mathlib](https://github.com/leanprover-community/mathlib4) ↑ |
+| --- |
+| Mathlib gives the base: probability and analysis. This library builds on that base. |
+| **THIS PROGRAM** · [Science in Lean](https://github.com/richardsondx/science-in-lean) |
+| This library is one of the nine libraries of Science in Lean. The floor of ecology comes first. |
+| **ADJACENT** · [Physics in Lean](https://github.com/richardsondx/physics-in-lean) → · [Physlib](https://github.com/leanprover-community/physlib) → · [CSLib](https://github.com/leanprover/cslib) → · [lean-biology](https://github.com/richardsondx/lean-biology) → · [lean-climate-science](https://github.com/richardsondx/lean-climate-science) → |
+| Physics in Lean, Physlib, and CSLib cover physics and computer science. Biology owns evolution mechanisms, ecology owns wild populations. This library is separate from all of them. It builds the checked layer for populations, food webs, diversity, and extinction risk. |
+
 ## Part of Science in Lean
 
 This project is part of [Science in Lean](https://github.com/richardsondx/science-in-lean). Science in Lean builds the Lean libraries that the sciences need. Lean checks every definition in the program.
