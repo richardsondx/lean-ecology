@@ -26,9 +26,11 @@ The chart sorts the 50 bench problems for ecology, in 7 subfields. Each problem 
 - Other Lean work covers: 2 problems.
 - Neither covers (the gap): 47 problems.
 
+Who the other work is: Lean 4 and Mathlib formalisations in the Palomar registry, for both problems, the Galton-Watson branching process and the infection tree height.
+
 ![Coverage chart: Ecology in Lean, other Lean work, and the gap](docs/coverage-chart.png)
 
-Rule: ours means a landed library in this repo states the bench task or a recorded form of that task's class. The bench is ours: no external bench exists for this field. Full list: docs/coverage-map.md.
+Rule: ours means a landed library in this repo states the bench task or a recorded form of that task's class. The bench is ours: no external bench exists for this field. Full list: docs/coverage-map.md. Each problem in docs/coverage-map.md names its source.
 ## Part of Science in Lean
 
 This project is part of [Science in Lean](https://github.com/richardsondx/science-in-lean). Science in Lean builds the Lean libraries that the sciences need. Lean checks every definition in the program.
