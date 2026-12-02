@@ -9,6 +9,10 @@ problems on the coverage bench, in the order the coverage map lists them:
 * Problem 2, exponential growth doubling.
 * Problem 3, logistic growth limit.
 * Problem 4, age structure and growth.
+* Problem 5, mark-recapture population estimate.
+* Problem 6, metapopulation patch rescue.
+* Problem 7, Allee effect threshold.
+* Problem 8, life table survival curve.
 
 This file uses Lean core only. Every proof in this file is complete.
 -/
@@ -197,5 +201,235 @@ theorem totalPopulation_cons (c : Nat) (rest : List Nat) :
 
 /-- Concrete case: age classes 10, 20 and 30 give a total of 60. -/
 theorem totalPopulation_example : totalPopulation [10, 20, 30] = 60 := rfl
+
+/-! ## Problem 5: Mark-recapture population estimate
+
+Textbook rule (Lincoln-Petersen): mark `M` individuals and release them.
+Later catch a second sample of `C` individuals, of which `R` carry the
+mark. If the marked share in the second sample matches the marked share
+in the whole population, the population estimate is `M * C / R`: the
+recaptured share `R / C` estimates the marked share `M / N`, so solving
+for `N` gives `N = M * C / R`.
+-/
+
+/-- The Lincoln-Petersen mark-recapture population estimate: `M`
+marked, a second sample of `C`, of which `R` are recaptured marked. -/
+def lincolnEstimate (marked second recaptured : Nat) : Nat :=
+  marked * second / recaptured
+
+/-- When the recapture count divides the product exactly, the estimate
+times the recapture count recovers the product exactly: the estimate
+really does solve `R * N = M * C`. -/
+theorem lincolnEstimate_mul_recaptured (marked second recaptured : Nat)
+    (h : recaptured ∣ marked * second) :
+    lincolnEstimate marked second recaptured * recaptured =
+      marked * second :=
+  Nat.div_mul_cancel h
+
+/-- The same recovery, with the recapture count on the left. -/
+theorem recaptured_mul_lincolnEstimate (marked second recaptured : Nat)
+    (h : recaptured ∣ marked * second) :
+    recaptured * lincolnEstimate marked second recaptured =
+      marked * second := by
+  rw [Nat.mul_comm]
+  exact lincolnEstimate_mul_recaptured marked second recaptured h
+
+/-- If every individual in the second sample is a recapture, the
+estimate is exactly the number marked: the whole population was marked. -/
+theorem lincolnEstimate_all_recaptured (marked second : Nat)
+    (h : 0 < second) : lincolnEstimate marked second second = marked := by
+  unfold lincolnEstimate
+  exact Nat.mul_div_cancel marked h
+
+/-- With no recaptures the Nat estimate is zero: the method gives no
+usable estimate, which is the recorded degenerate case. -/
+theorem lincolnEstimate_zero_recaptured (marked second : Nat) :
+    lincolnEstimate marked second 0 = 0 := by
+  simp [lincolnEstimate]
+
+/-- Concrete case: 50 marked, a second sample of 40 with 10 recaptures
+gives an estimate of 200. -/
+theorem lincolnEstimate_example : lincolnEstimate 50 40 10 = 200 := rfl
+
+/-- Concrete case: 30 marked, a second sample of 20 with 5 recaptures
+gives an estimate of 120. -/
+theorem lincolnEstimate_example_two : lincolnEstimate 30 20 5 = 120 := rfl
+
+/-! ## Problem 6: Metapopulation patch rescue
+
+Textbook rule: a metapopulation occupies some of its habitat patches.
+Empty patches can be recolonised by migrants from occupied patches, and
+this rescue effect raises the number of occupied patches, but occupancy
+can never pass the total number of patches and never falls from rescue
+alone. One rescue step adds the recolonised patches, capped at the
+total number of patches.
+-/
+
+/-- One rescue step: `occupied` of `total` patches are occupied, and
+`rescued` empty patches are recolonised, capped at the total. -/
+def rescueStep (total occupied rescued : Nat) : Nat :=
+  min total (occupied + rescued)
+
+/-- Occupancy after a rescue step never passes the total patch count. -/
+theorem rescueStep_le_total (total occupied rescued : Nat) :
+    rescueStep total occupied rescued ≤ total :=
+  Nat.min_le_left _ _
+
+/-- A rescue step never lowers occupancy, provided occupancy started
+at or below the total patch count. -/
+theorem rescueStep_ge_occupied (total occupied rescued : Nat)
+    (h : occupied ≤ total) : occupied ≤ rescueStep total occupied rescued := by
+  unfold rescueStep
+  omega
+
+/-- If the rescued patches cover every empty patch, the rescue step
+fills the whole metapopulation. -/
+theorem rescueStep_full (total occupied rescued : Nat)
+    (h : total ≤ occupied + rescued) :
+    rescueStep total occupied rescued = total := by
+  unfold rescueStep
+  omega
+
+/-- With no rescued patches, occupancy is unchanged. -/
+theorem rescueStep_no_rescue (total occupied : Nat) (h : occupied ≤ total) :
+    rescueStep total occupied 0 = occupied := by
+  unfold rescueStep
+  omega
+
+/-- Concrete case: 3 of 10 patches occupied, 4 rescued, gives 7. -/
+theorem rescueStep_example : rescueStep 10 3 4 = 7 := rfl
+
+/-- Concrete case: rescue is capped, 3 of 10 occupied with 20 rescued
+gives the full 10, not 23. -/
+theorem rescueStep_example_cap : rescueStep 10 3 20 = 10 := rfl
+
+/-! ## Problem 7: Allee effect threshold
+
+Textbook rule: below a threshold population size `A`, the Allee effect
+makes a population decline (individuals are too sparse to find mates or
+defend themselves), while above the threshold the population grows.
+The threshold is an unstable dividing point: the side of the threshold
+a population starts on decides whether it falls or rises. The step
+recorded here halves a population at or below the threshold and adds
+one to a population above it.
+-/
+
+/-- One Allee step with threshold `A`: at or below the threshold the
+population halves, above the threshold it grows by one. -/
+def alleeStep (A N : Nat) : Nat :=
+  if N ≤ A then N / 2 else N + 1
+
+/-- At or below the threshold, the step is the halving rule. -/
+theorem alleeStep_of_le (A N : Nat) (h : N ≤ A) :
+    alleeStep A N = N / 2 := by
+  unfold alleeStep
+  rw [if_pos h]
+
+/-- At or below the threshold, a positive population strictly falls:
+this is the decline side of the Allee effect. -/
+theorem alleeStep_lt_of_le (A N : Nat) (h0 : 0 < N) (h : N ≤ A) :
+    alleeStep A N < N := by
+  rw [alleeStep_of_le A N h]
+  exact Nat.div_lt_self h0 (by omega)
+
+/-- Above the threshold, the step is the growth rule. -/
+theorem alleeStep_of_gt (A N : Nat) (h : A < N) :
+    alleeStep A N = N + 1 := by
+  unfold alleeStep
+  rw [if_neg (by omega)]
+
+/-- Above the threshold, the population strictly grows: this is the
+growth side of the Allee effect. -/
+theorem alleeStep_gt_of_gt (A N : Nat) (h : A < N) :
+    N < alleeStep A N := by
+  rw [alleeStep_of_gt A N h]
+  omega
+
+/-- An empty population stays empty under the Allee step. -/
+theorem alleeStep_zero (A : Nat) : alleeStep A 0 = 0 := by
+  unfold alleeStep
+  simp
+
+/-- Concrete case: threshold 10, a population of 8 halves to 4. -/
+theorem alleeStep_example_below : alleeStep 10 8 = 4 := rfl
+
+/-- Concrete case: threshold 10, a population of 20 grows to 21. -/
+theorem alleeStep_example_above : alleeStep 10 20 = 21 := rfl
+
+/-! ## Problem 8: Life table survival curve
+
+Textbook rule: a life table follows a cohort through age classes. Each
+class loses the individuals that die in it, so the survivor counts form
+a non-increasing curve that starts at the cohort size and never goes
+negative or rises. The survival curve is the list of survivor counts,
+one per age class, starting with the full cohort.
+-/
+
+/-- Survivors after one age class in which `died` individuals die. -/
+def lifeStep (alive died : Nat) : Nat :=
+  alive - died
+
+/-- One life table step never raises the survivor count. -/
+theorem lifeStep_le (alive died : Nat) : lifeStep alive died ≤ alive :=
+  Nat.sub_le _ _
+
+/-- If no more die than are alive, the survivors are exactly the
+starting count minus the deaths. -/
+theorem lifeStep_eq (alive died : Nat) (h : died ≤ alive) :
+    lifeStep alive died + died = alive := by
+  unfold lifeStep
+  exact Nat.sub_add_cancel h
+
+/-- The survival curve: survivor counts for a cohort of `start`
+individuals facing the per-class death counts `deaths`, starting with
+the full cohort and then one count per age class. -/
+def survivalCurve (start : Nat) : List Nat → List Nat
+  | [] => [start]
+  | d :: ds => start :: survivalCurve (start - d) ds
+
+/-- The survival curve always starts at the full cohort size. -/
+theorem survivalCurve_head (start : Nat) (deaths : List Nat) :
+    (survivalCurve start deaths).head? = some start := by
+  cases deaths with
+  | nil => rfl
+  | cons d ds => rfl
+
+/-- The curve has one more entry than there are age classes: the
+starting count plus one survivor count per class. -/
+theorem survivalCurve_length (start : Nat) :
+    ∀ deaths : List Nat,
+      (survivalCurve start deaths).length = deaths.length + 1 := by
+  intro deaths
+  induction deaths generalizing start with
+  | nil => rfl
+  | cons d ds ih => simp [survivalCurve, ih]
+
+/-- Every count on the survival curve is at or below the cohort size:
+the curve never rises, the defining shape of a survival curve. -/
+theorem survivalCurve_all_le (start : Nat) :
+    ∀ (deaths : List Nat) (x : Nat), x ∈ survivalCurve start deaths →
+      x ≤ start := by
+  intro deaths
+  induction deaths generalizing start with
+  | nil =>
+    intro x hx
+    simp [survivalCurve] at hx
+    omega
+  | cons d ds ih =>
+    intro x hx
+    simp [survivalCurve] at hx
+    rcases hx with rfl | hx
+    · exact Nat.le_refl _
+    · have h1 : x ≤ start - d := ih _ x hx
+      omega
+
+/-- Concrete case: a cohort of 100 with deaths 10, 20 and 30 has the
+survival curve 100, 90, 70, 40. -/
+theorem survivalCurve_example :
+    survivalCurve 100 [10, 20, 30] = [100, 90, 70, 40] := rfl
+
+/-- Concrete case: with no deaths the curve stays at the cohort size. -/
+theorem survivalCurve_example_no_deaths :
+    survivalCurve 50 [0, 0] = [50, 50, 50] := rfl
 
 end Ecology.Core
