@@ -1,0 +1,95 @@
+# Coverage map data: Ecology
+
+Date: 2 Dec 2026.
+Repo: richardsondx/lean-ecology.
+Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
+Counts: Science in Lean covers 1. Other Lean work covers 2. Neither covers (the gap) 47. Total 50.
+
+## Populations (8)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 1 | Population count, one birth step | Science in Lean covers | richardsondx/lean-ecology, Floor.lean landed file, Population.oneBirth adds exactly one individual, proved |
+| 2 | Exponential growth doubling | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 3 | Logistic growth limit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 4 | Age structure and growth | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 5 | Mark-recapture population estimate | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 6 | Metapopulation patch rescue | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 7 | Allee effect threshold | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 8 | Life table survival curve | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Interactions between species (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 9 | Predator-prey cycles, Lotka-Volterra | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 10 | Competitive exclusion | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 11 | Mutualism benefit balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 12 | Parasite load effect | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 13 | Keystone species removal | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 14 | Apparent competition | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 15 | Pollination network links | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Food webs and ecosystems (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 16 | Trophic level energy share | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 17 | Food chain length limit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 18 | Nutrient cycle residence time | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 19 | Primary production from light | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 20 | Decomposition rate factors | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 21 | Ecosystem respiration balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 22 | Top-down and bottom-up control | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Biodiversity and sampling (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 23 | Species richness count | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 24 | Shannon diversity index | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 25 | Species-area curve | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 26 | Sampling effort and completeness | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 27 | Endemism share | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 28 | Evenness from shares | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 29 | Rarefaction curve form | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Landscapes and evolutionary ecology (7)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 30 | Habitat patch connectivity | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 31 | Edge effect depth | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 32 | Corridor use by animals | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 33 | Island biogeography balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 34 | Local adaptation gradient | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 35 | Phenology shift with warming | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 36 | Giving-up density in foraging | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Conservation, invasion and disease (8)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 37 | Extinction risk from range size | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 38 | Minimum viable population | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 39 | Invasive spread speed | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 40 | Reserve design, one large or several small | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 41 | Galton-Watson branching process | Other Lean work covers | Lean 4 and Mathlib formalisations registered in the Palomar registry, branching processes and the infection tree under an SIR epidemic model, checked 2 Dec 2026 |
+| 42 | Infection tree height in epidemics | Other Lean work covers | Lean 4 and Mathlib formalisations registered in the Palomar registry, branching processes and the infection tree under an SIR epidemic model, checked 2 Dec 2026 |
+| 43 | Wildlife disease spillover path | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 44 | Restoration success measure | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Climate impacts and management (6)
+
+| # | Problem | Status | Source or rule |
+|---|---|---|---|
+| 45 | Species range shift poleward | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 46 | Ocean species depth shift | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 47 | Fire regime change | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 48 | Harvest quota from growth | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 49 | Rewilding trophic cascade | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 50 | Carbon stored in restored habitat | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+
+## Counting rule
+
+Rule: ours means a landed Science in Lean library states the bench task or a recorded schema form of that bench task's class. Other Lean means a named Lean project outside Science in Lean holds a library start for that bench domain. Neither means the rest. Each problem sits in exactly one set. Source: the bench is defined by Science in Lean for this field, from COVERAGE-ECOLOGY.md and standard textbook structure, 2 Dec 2026. There is no OpenRSI bench for this field, and no external bench is implied.
