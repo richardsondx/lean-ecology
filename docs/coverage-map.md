@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-ecology.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 8. Other Lean work covers 2. Neither covers (the gap) 40. Total 50.
+Counts: Science in Lean covers 12. Other Lean work covers 2. Neither covers (the gap) 36. Total 50.
 
 ## Populations (8)
 
@@ -22,10 +22,10 @@ Counts: Science in Lean covers 8. Other Lean work covers 2. Neither covers (the 
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 9 | Predator-prey cycles, Lotka-Volterra | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 10 | Competitive exclusion | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 11 | Mutualism benefit balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 12 | Parasite load effect | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 9 | Predator-prey cycles, Lotka-Volterra | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave3, predation, predation_le_prey, predation_le_catch, predation_eq_catch, predation_no_predators, lvPreyNext, lvPreyNext_add_predation, lvPreyNext_le, lvPreyNext_no_predators, lvPredNext, lvPredNext_le, lvPredNext_add_deaths, predation_example, lvPreyNext_example, lvPredNext_example |
+| 10 | Competitive exclusion | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave3, exclusionStep, exclusionStep_of_ge, exclusionStep_of_lt, exclusionStep_fst_gt_of_ge, exclusionStep_snd_lt_of_ge, exclusionStep_eq, exclusionStep_example, exclusionStep_example_two |
+| 11 | Mutualism benefit balance | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave3, mutualStep, mutualStep_fst, mutualStep_snd, mutualStep_fst_ge, mutualStep_snd_ge, mutualStep_fst_gt, mutualStep_fst_no_partner, mutualStep_example, mutualStep_example_two |
+| 12 | Parasite load effect | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave3, parasiteLoss, parasiteLoss_le_hosts, hostAfterParasites, hostAfterParasites_add_loss, hostAfterParasites_le, hostAfterParasites_no_parasites, hostAfterParasites_heavy, hostAfterParasites_example, hostAfterParasites_example_heavy |
 | 13 | Keystone species removal | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 14 | Apparent competition | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 15 | Pollination network links | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
