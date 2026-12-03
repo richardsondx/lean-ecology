@@ -37,6 +37,10 @@ problems on the coverage bench, in the order the coverage map lists them:
 * Problem 30, habitat patch connectivity.
 * Problem 31, edge effect depth.
 * Problem 32, corridor use by animals.
+* Problem 33, island biogeography balance.
+* Problem 34, local adaptation gradient.
+* Problem 35, phenology shift with warming.
+* Problem 36, giving-up density in foraging.
 
 This file uses Lean core only. Every proof in this file is complete.
 -/
@@ -2048,5 +2052,317 @@ theorem corridorMovers_example : corridorMovers 50 3 10 = 30 := rfl
 25 animals arrive through the corridor. -/
 theorem corridorArrivals_example :
     corridorArrivals 50 3 10 5 = 25 := rfl
+
+/-! ## Problem 33: Island biogeography balance
+
+Textbook rule: the species count on an island is a balance between
+immigration and extinction. Immigration comes from the mainland pool
+of species not yet on the island, so it falls as the island fills:
+when the island already holds every pool species there is nothing
+left to immigrate. Extinction removes species already present. The
+island count after a period is the count present plus the new
+immigrants, minus the species lost, and it never passes the pool.
+-/
+
+/-- New species immigrating to an island in one period: half of the
+mainland pool species not yet on the island, in whole species. -/
+def islandImmigration (pool species : Nat) : Nat :=
+  (pool - species) / 2
+
+/-- Immigration never passes the pool species not yet on the island:
+only missing species can immigrate. -/
+theorem islandImmigration_le_missing (pool species : Nat) :
+    islandImmigration pool species ≤ pool - species :=
+  Nat.div_le_self _ _
+
+/-- When the island holds every pool species, immigration is zero:
+the immigration side of the balance shuts off at the pool. -/
+theorem islandImmigration_zero_at_pool (pool : Nat) :
+    islandImmigration pool pool = 0 := by
+  simp [islandImmigration]
+
+/-- Species on an island after one period: the species present plus
+the immigrants, minus the `extinct` species lost in the period. -/
+def islandSpeciesNext (pool species extinct : Nat) : Nat :=
+  species + islandImmigration pool species - extinct
+
+/-- The island count after one period never passes the mainland
+pool, when the count started at or below the pool: immigration
+cannot create species outside the pool. -/
+theorem islandSpeciesNext_le_pool (pool species extinct : Nat)
+    (h : species ≤ pool) :
+    islandSpeciesNext pool species extinct ≤ pool := by
+  have h1 : islandImmigration pool species ≤ pool - species :=
+    islandImmigration_le_missing pool species
+  unfold islandSpeciesNext
+  omega
+
+/-- The species after one period plus the species lost recover the
+species present plus the immigrants exactly, when the losses fit:
+the balance only moves species between the present and lost counts. -/
+theorem islandSpeciesNext_add_extinct (pool species extinct : Nat)
+    (h : extinct ≤ species + islandImmigration pool species) :
+    islandSpeciesNext pool species extinct + extinct =
+      species + islandImmigration pool species := by
+  unfold islandSpeciesNext
+  exact Nat.sub_add_cancel h
+
+/-- With no extinctions, the island simply gains its immigrants. -/
+theorem islandSpeciesNext_no_extinction (pool species : Nat) :
+    islandSpeciesNext pool species 0 =
+      species + islandImmigration pool species := by
+  simp [islandSpeciesNext]
+
+/-- Concrete case: a pool of 100 species and 40 species on the
+island give 30 immigrants in one period. -/
+theorem islandImmigration_example : islandImmigration 100 40 = 30 := rfl
+
+/-- Concrete case: 40 species on the island, 30 immigrants and 5
+extinctions leave 65 species, the balance of the two flows. -/
+theorem islandSpeciesNext_example :
+    islandSpeciesNext 100 40 5 = 65 := rfl
+
+/-! ## Problem 34: Local adaptation gradient
+
+Textbook rule: a population is best adapted to its home site. Its
+fitness is highest at home and falls as the site it is moved to
+differs more from home: each unit of distance along the gradient
+costs a fixed amount of fitness, a site far enough away costs the
+whole fitness, and at home there is no cost at all.
+-/
+
+/-- Fitness lost along an adaptation gradient: the `distance` from
+the home site times the loss `perDistance` per unit of distance,
+capped at the home fitness `homeFitness`. -/
+def adaptationLoss (homeFitness distance perDistance : Nat) : Nat :=
+  min homeFitness (distance * perDistance)
+
+/-- The adaptation loss never passes the home fitness. -/
+theorem adaptationLoss_le (homeFitness distance perDistance : Nat) :
+    adaptationLoss homeFitness distance perDistance ≤ homeFitness :=
+  Nat.min_le_left _ _
+
+/-- Fitness at a site along the gradient: the home fitness minus
+the adaptation loss for that site's distance from home. -/
+def localFitness (homeFitness distance perDistance : Nat) : Nat :=
+  homeFitness - adaptationLoss homeFitness distance perDistance
+
+/-- The fitness at a site plus the loss there recover the home
+fitness exactly: the gradient only splits fitness between the
+fitness kept and the fitness lost. -/
+theorem localFitness_add_loss (homeFitness distance perDistance : Nat) :
+    localFitness homeFitness distance perDistance +
+      adaptationLoss homeFitness distance perDistance = homeFitness := by
+  have h1 : adaptationLoss homeFitness distance perDistance ≤ homeFitness :=
+    adaptationLoss_le homeFitness distance perDistance
+  unfold localFitness
+  omega
+
+/-- Fitness along the gradient never passes the home fitness: home
+is the best site. -/
+theorem localFitness_le (homeFitness distance perDistance : Nat) :
+    localFitness homeFitness distance perDistance ≤ homeFitness := by
+  unfold localFitness
+  exact Nat.sub_le _ _
+
+/-- At the home site itself, at distance zero, fitness is the full
+home fitness: there is no adaptation loss at home. -/
+theorem localFitness_home (homeFitness perDistance : Nat) :
+    localFitness homeFitness 0 perDistance = homeFitness := by
+  simp [localFitness, adaptationLoss]
+
+/-- A site far enough away, whose distance cost reaches the home
+fitness, leaves no fitness at all. -/
+theorem localFitness_far (homeFitness distance perDistance : Nat)
+    (h : homeFitness ≤ distance * perDistance) :
+    localFitness homeFitness distance perDistance = 0 := by
+  have h1 : adaptationLoss homeFitness distance perDistance =
+      homeFitness := by
+    unfold adaptationLoss
+    omega
+  unfold localFitness
+  rw [h1]
+  exact Nat.sub_self _
+
+/-- Concrete case: a home fitness of 100, a distance of 3 and a
+loss of 10 per unit of distance leave a fitness of 70. -/
+theorem localFitness_example : localFitness 100 3 10 = 70 := rfl
+
+/-- Concrete case: a home fitness of 100, a distance of 20 and a
+loss of 10 per unit of distance leave no fitness at all. -/
+theorem localFitness_example_far : localFitness 100 20 10 = 0 := rfl
+
+/-! ## Problem 35: Phenology shift with warming
+
+Textbook rule: as the climate warms, seasonal events such as
+flowering or migration happen earlier. Each degree of warming
+shifts the event earlier by a fixed number of days, so more warming
+means an earlier event, no warming means no shift, and the event
+day cannot move before the start of the season count.
+-/
+
+/-- Days an event shifts earlier: the `warming` in degrees times
+the shift `perDegree` per degree, capped at the event's usual
+day `baseDay`, since the shifted day cannot pass day zero. -/
+def phenologyShift (baseDay warming perDegree : Nat) : Nat :=
+  min baseDay (warming * perDegree)
+
+/-- The shift never passes the event's usual day. -/
+theorem phenologyShift_le (baseDay warming perDegree : Nat) :
+    phenologyShift baseDay warming perDegree ≤ baseDay :=
+  Nat.min_le_left _ _
+
+/-- The day of an event after warming: its usual day `baseDay`
+minus the shift the warming causes. -/
+def phenologyDay (baseDay warming perDegree : Nat) : Nat :=
+  baseDay - phenologyShift baseDay warming perDegree
+
+/-- The shifted day plus the shift recover the usual day exactly:
+warming only moves the event between its usual day and the shift. -/
+theorem phenologyDay_add_shift (baseDay warming perDegree : Nat) :
+    phenologyDay baseDay warming perDegree +
+      phenologyShift baseDay warming perDegree = baseDay := by
+  have h1 : phenologyShift baseDay warming perDegree ≤ baseDay :=
+    phenologyShift_le baseDay warming perDegree
+  unfold phenologyDay
+  omega
+
+/-- Warming never makes an event later than its usual day: the
+shift is always toward earlier, never later. -/
+theorem phenologyDay_le (baseDay warming perDegree : Nat) :
+    phenologyDay baseDay warming perDegree ≤ baseDay := by
+  unfold phenologyDay
+  exact Nat.sub_le _ _
+
+/-- With no warming, the event stays on its usual day. -/
+theorem phenologyDay_no_warming (baseDay perDegree : Nat) :
+    phenologyDay baseDay 0 perDegree = baseDay := by
+  simp [phenologyDay, phenologyShift]
+
+/-- Warming large enough to shift the event by its whole usual day
+moves the event to day zero, the start of the season count. -/
+theorem phenologyDay_heavy (baseDay warming perDegree : Nat)
+    (h : baseDay ≤ warming * perDegree) :
+    phenologyDay baseDay warming perDegree = 0 := by
+  have h1 : phenologyShift baseDay warming perDegree = baseDay := by
+    unfold phenologyShift
+    omega
+  unfold phenologyDay
+  rw [h1]
+  exact Nat.sub_self _
+
+/-- Concrete case: an event usually on day 120, with 3 degrees of
+warming at 5 days per degree, shifts 15 days earlier to day 105. -/
+theorem phenologyDay_example : phenologyDay 120 3 5 = 105 := rfl
+
+/-- Concrete case: an event usually on day 90, with 2 degrees of
+warming at 4 days per degree, shifts to day 82. -/
+theorem phenologyDay_example_two : phenologyDay 90 2 4 = 82 := rfl
+
+/-! ## Problem 36: Giving-up density in foraging
+
+Textbook rule: a forager working a food patch leaves when the food
+density left in the patch falls to its giving-up density. That
+density is the sum of the costs of foraging: the metabolic cost,
+the predation cost and the missed opportunity cost of staying. A
+patch that starts below the giving-up density is left at once, and
+the food taken plus the food left recover the patch exactly.
+-/
+
+/-- The giving-up density of a forager: its metabolic cost plus
+its predation cost plus its missed opportunity cost, all in the
+same food density units. -/
+def givingUpDensity (metabolic predation missed : Nat) : Nat :=
+  metabolic + predation + missed
+
+/-- The giving-up density, written out as the sum of its costs. -/
+theorem givingUpDensity_eq (metabolic predation missed : Nat) :
+    givingUpDensity metabolic predation missed =
+      metabolic + predation + missed := rfl
+
+/-- The giving-up density is at least the metabolic cost alone:
+every cost adds to the density at which the forager gives up. -/
+theorem givingUpDensity_ge_metabolic (metabolic predation missed : Nat) :
+    metabolic ≤ givingUpDensity metabolic predation missed := by
+  unfold givingUpDensity
+  omega
+
+/-- With no costs at all, the giving-up density is zero: a forager
+with nothing to lose takes the patch down to nothing. -/
+theorem givingUpDensity_zero_costs : givingUpDensity 0 0 0 = 0 := rfl
+
+/-- Food density left in a patch when the forager gives up: the
+giving-up density, or the whole patch if it started below that
+density and is left at once. -/
+def patchRemaining (initial metabolic predation missed : Nat) : Nat :=
+  min initial (givingUpDensity metabolic predation missed)
+
+/-- The food left never passes the food the patch started with. -/
+theorem patchRemaining_le_initial (initial metabolic predation
+    missed : Nat) :
+    patchRemaining initial metabolic predation missed ≤ initial :=
+  Nat.min_le_left _ _
+
+/-- The food left never passes the giving-up density: the forager
+stops at that density and takes nothing below it. -/
+theorem patchRemaining_le_givingUp (initial metabolic predation
+    missed : Nat) :
+    patchRemaining initial metabolic predation missed ≤
+      givingUpDensity metabolic predation missed :=
+  Nat.min_le_right _ _
+
+/-- When the giving-up density fits in the patch, the forager
+leaves exactly the giving-up density behind. -/
+theorem patchRemaining_eq_givingUp (initial metabolic predation
+    missed : Nat)
+    (h : givingUpDensity metabolic predation missed ≤ initial) :
+    patchRemaining initial metabolic predation missed =
+      givingUpDensity metabolic predation missed := by
+  unfold patchRemaining
+  omega
+
+/-- Food taken from a patch: the starting density minus the
+density left when the forager gives up. -/
+def harvestedAmount (initial metabolic predation missed : Nat) : Nat :=
+  initial - patchRemaining initial metabolic predation missed
+
+/-- The food taken plus the food left recover the patch exactly:
+foraging only splits the patch between the taken and left counts. -/
+theorem harvestedAmount_add_remaining (initial metabolic predation
+    missed : Nat) :
+    harvestedAmount initial metabolic predation missed +
+      patchRemaining initial metabolic predation missed = initial := by
+  have h1 : patchRemaining initial metabolic predation missed ≤ initial :=
+    patchRemaining_le_initial initial metabolic predation missed
+  unfold harvestedAmount
+  omega
+
+/-- A patch starting at or below the giving-up density gives the
+forager nothing: it is left at once, untouched. -/
+theorem harvestedAmount_zero_of_le (initial metabolic predation
+    missed : Nat)
+    (h : initial ≤ givingUpDensity metabolic predation missed) :
+    harvestedAmount initial metabolic predation missed = 0 := by
+  have h1 : patchRemaining initial metabolic predation missed =
+      initial := by
+    unfold patchRemaining
+    omega
+  unfold harvestedAmount
+  rw [h1]
+  exact Nat.sub_self _
+
+/-- Concrete case: costs of 5, 3 and 2 give a giving-up density
+of 10. -/
+theorem givingUpDensity_example : givingUpDensity 5 3 2 = 10 := rfl
+
+/-- Concrete case: a patch of 100 with a giving-up density of 10
+is left with 10, so the forager takes 90. -/
+theorem harvestedAmount_example :
+    harvestedAmount 100 5 3 2 = 90 := rfl
+
+/-- Concrete case: a patch of 8, below the giving-up density of
+10, is left untouched and the forager takes nothing. -/
+theorem harvestedAmount_example_poor :
+    harvestedAmount 8 5 3 2 = 0 := rfl
 
 end Ecology.Core
