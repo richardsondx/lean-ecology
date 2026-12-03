@@ -33,6 +33,10 @@ problems on the coverage bench, in the order the coverage map lists them:
 * Problem 26, sampling effort and completeness.
 * Problem 27, endemism share.
 * Problem 28, evenness from shares.
+* Problem 29, rarefaction curve form.
+* Problem 30, habitat patch connectivity.
+* Problem 31, edge effect depth.
+* Problem 32, corridor use by animals.
 
 This file uses Lean core only. Every proof in this file is complete.
 -/
@@ -1771,5 +1775,278 @@ theorem evennessPercent_example_four :
 is an uneven spread, and the evenness is only 30 percent. -/
 theorem evennessPercent_example_uneven :
     evennessPercent [90, 10] = 30 := rfl
+
+/-! ## Problem 29: Rarefaction curve form
+
+Textbook rule: rarefaction asks how many species a smaller sample
+would be expected to hold. As the sample grows, the expected species
+count rises, but it rises ever more slowly and it can never pass the
+species count of the full sample: the curve bends toward that total
+and saturates there. The standard saturating form recorded here is
+`Smax * n / (n + h)`, where `Smax` is the full species count, `n` is
+the subsample size, and `h` is the subsample size at which half of
+`Smax` is reached. No sample gives no species, and with no half
+saturation size a positive sample gives the whole count.
+-/
+
+/-- Expected species in a subsample, in the saturating rarefaction
+form: the full count `maxSpecies` times the subsample size `sample`,
+divided by the subsample size plus the half saturation size
+`halfSat`, and never above the full count. -/
+def rarefactionCurve (maxSpecies halfSat sample : Nat) : Nat :=
+  min maxSpecies (maxSpecies * sample / (sample + halfSat))
+
+/-- A subsample of size zero holds no species. -/
+theorem rarefactionCurve_zero_sample (maxSpecies halfSat : Nat) :
+    rarefactionCurve maxSpecies halfSat 0 = 0 := by
+  simp [rarefactionCurve]
+
+/-- With no species in the full sample, rarefaction gives none. -/
+theorem rarefactionCurve_zero_max (halfSat sample : Nat) :
+    rarefactionCurve 0 halfSat sample = 0 := by
+  simp [rarefactionCurve]
+
+/-- Rarefaction never passes the species count of the full sample:
+the curve saturates at that count. -/
+theorem rarefactionCurve_le_max (maxSpecies halfSat sample : Nat) :
+    rarefactionCurve maxSpecies halfSat sample ≤ maxSpecies :=
+  Nat.min_le_left _ _
+
+/-- With a half saturation size of zero, any positive subsample
+already gives the full species count: the curve is saturated. -/
+theorem rarefactionCurve_no_halfSat (maxSpecies sample : Nat)
+    (h : 0 < sample) :
+    rarefactionCurve maxSpecies 0 sample = maxSpecies := by
+  unfold rarefactionCurve
+  rw [Nat.add_zero, Nat.mul_div_cancel maxSpecies h]
+  exact Nat.min_self _
+
+/-- Concrete case: a full count of 100 species with a half
+saturation size of 10 gives 50 species at a subsample of 10, half
+the full count at the half saturation size. -/
+theorem rarefactionCurve_example : rarefactionCurve 100 10 10 = 50 := rfl
+
+/-- Concrete case: the same curve gives 90 species at a subsample
+of 90, closing on the full count of 100 but not passing it. -/
+theorem rarefactionCurve_example_two :
+    rarefactionCurve 100 10 90 = 90 := rfl
+
+/-! ## Problem 30: Habitat patch connectivity
+
+Textbook rule: a habitat patch is connected when other patches lie
+within the distance its species can disperse. A patch with no patch
+inside that dispersal distance is isolated, a patch whose neighbours
+all lie inside it is fully connected, and the connected neighbours
+never pass the neighbours there are. Connectivity here is counted
+patch by patch from the distances to the other patches.
+-/
+
+/-- Connected neighbours of one patch: the count of the other
+patches whose distance from it is at or below the dispersal
+distance `threshold`, one distance per other patch. -/
+def connectedNeighbours (threshold : Nat) : List Nat → Nat
+  | [] => 0
+  | d :: ds => (if d ≤ threshold then 1 else 0) +
+      connectedNeighbours threshold ds
+
+/-- A patch with no other patches has no connected neighbours. -/
+theorem connectedNeighbours_nil (threshold : Nat) :
+    connectedNeighbours threshold [] = 0 := rfl
+
+/-- A neighbour inside the dispersal distance adds exactly one
+connected neighbour. -/
+theorem connectedNeighbours_cons_le (threshold d : Nat)
+    (ds : List Nat) (h : d ≤ threshold) :
+    connectedNeighbours threshold (d :: ds) =
+      1 + connectedNeighbours threshold ds := by
+  simp [connectedNeighbours, h]
+
+/-- A neighbour beyond the dispersal distance adds no connected
+neighbour: that neighbour does not connect the patch. -/
+theorem connectedNeighbours_cons_far (threshold d : Nat)
+    (ds : List Nat) (h : threshold < d) :
+    connectedNeighbours threshold (d :: ds) =
+      connectedNeighbours threshold ds := by
+  simp [connectedNeighbours, show ¬ d ≤ threshold by omega]
+
+/-- The connected neighbours never pass the number of other
+patches: connectivity is a share of the patches there are. -/
+theorem connectedNeighbours_le_length (threshold : Nat) :
+    ∀ ds : List Nat, connectedNeighbours threshold ds ≤ ds.length := by
+  intro ds
+  induction ds with
+  | nil => exact Nat.zero_le _
+  | cons d ds ih =>
+    unfold connectedNeighbours
+    by_cases h : d ≤ threshold
+    · rw [if_pos h]
+      simp only [List.length_cons]
+      omega
+    · rw [if_neg h]
+      simp only [List.length_cons]
+      omega
+
+/-- Connectivity of a patch in percent: its connected neighbours
+as a percent of its other patches, capped at 100. -/
+def connectivityPercent (threshold : Nat) (distances : List Nat) : Nat :=
+  min 100 (connectedNeighbours threshold distances * 100 /
+    distances.length)
+
+/-- Connectivity never passes 100 percent. -/
+theorem connectivityPercent_le (threshold : Nat) (distances : List Nat) :
+    connectivityPercent threshold distances ≤ 100 :=
+  Nat.min_le_left _ _
+
+/-- A patch with no other patches has a connectivity of zero. -/
+theorem connectivityPercent_nil (threshold : Nat) :
+    connectivityPercent threshold [] = 0 := by
+  simp [connectivityPercent, connectedNeighbours]
+
+/-- Concrete case: distances 5, 30 and 10 with a dispersal distance
+of 20 give 2 connected neighbours, the patch at distance 30 is too
+far away to connect. -/
+theorem connectedNeighbours_example :
+    connectedNeighbours 20 [5, 30, 10] = 2 := rfl
+
+/-- Concrete case: distances 5, 10 and 20 with a dispersal distance
+of 20 are all connected, so the connectivity is 100 percent. -/
+theorem connectivityPercent_example :
+    connectivityPercent 20 [5, 10, 20] = 100 := rfl
+
+/-! ## Problem 31: Edge effect depth
+
+Textbook rule: conditions at the edge of a habitat patch differ
+from the interior, and those edge effects reach a fixed depth into
+the patch from every side. A square patch of a given side keeps an
+interior square whose side is the patch side minus twice the edge
+depth, the rest of the patch is edge habitat, and when the edge
+depth reaches half the side there is no interior left at all.
+-/
+
+/-- Side of the interior square of a square patch: the patch
+`side` minus the edge effect `depth` taken off both sides. -/
+def interiorSide (side depth : Nat) : Nat :=
+  side - 2 * depth
+
+/-- With no edge effect depth, the whole side is interior. -/
+theorem interiorSide_zero_depth (side : Nat) :
+    interiorSide side 0 = side := by
+  simp [interiorSide]
+
+/-- The interior side never passes the patch side. -/
+theorem interiorSide_le (side depth : Nat) :
+    interiorSide side depth ≤ side :=
+  Nat.sub_le _ _
+
+/-- When the edge depth reaches half the patch side, no interior
+side is left: the edge effect fills the patch. -/
+theorem interiorSide_eq_zero_of_le (side depth : Nat)
+    (h : side ≤ 2 * depth) : interiorSide side depth = 0 := by
+  unfold interiorSide
+  omega
+
+/-- Interior area of a square patch: the interior side squared. -/
+def interiorArea (side depth : Nat) : Nat :=
+  interiorSide side depth ^ 2
+
+/-- The interior area never passes the whole patch area. -/
+theorem interiorArea_le_total (side depth : Nat) :
+    interiorArea side depth ≤ side ^ 2 := by
+  unfold interiorArea
+  exact Nat.pow_le_pow_left (interiorSide_le side depth) 2
+
+/-- Edge habitat area of a square patch: the whole patch area
+minus the interior area. -/
+def edgeArea (side depth : Nat) : Nat :=
+  side ^ 2 - interiorArea side depth
+
+/-- The edge area plus the interior area recover the whole patch
+area exactly: a patch splits into edge habitat and interior. -/
+theorem edgeArea_add_interior (side depth : Nat) :
+    edgeArea side depth + interiorArea side depth = side ^ 2 := by
+  unfold edgeArea
+  exact Nat.sub_add_cancel (interiorArea_le_total side depth)
+
+/-- Concrete case: a patch of side 100 with an edge depth of 10
+keeps an interior side of 80. -/
+theorem interiorSide_example : interiorSide 100 10 = 80 := rfl
+
+/-- Concrete case: that patch keeps an interior area of 6400 out
+of a total area of 10000, so the edge area is 3600. -/
+theorem edgeArea_example : edgeArea 100 10 = 3600 := rfl
+
+/-! ## Problem 32: Corridor use by animals
+
+Textbook rule: animals move between habitat patches along a
+corridor, and how many can use it in a period is set both by how
+many animals try to move and by the corridor itself: a wider
+corridor passes more animals per period, a corridor of no width
+passes none, and no more animals arrive than set out along it,
+because some are lost on the way.
+-/
+
+/-- Animals that move along a corridor in one period: the
+`animals` trying to move, capped at the corridor capacity, which
+is its `width` times the animals `perWidth` that one unit of
+width passes per period. -/
+def corridorMovers (animals width perWidth : Nat) : Nat :=
+  min animals (width * perWidth)
+
+/-- No more animals move than try to move. -/
+theorem corridorMovers_le_animals (animals width perWidth : Nat) :
+    corridorMovers animals width perWidth ≤ animals :=
+  Nat.min_le_left _ _
+
+/-- No more animals move than the corridor can pass in a period:
+the corridor width sets the cap. -/
+theorem corridorMovers_le_capacity (animals width perWidth : Nat) :
+    corridorMovers animals width perWidth ≤ width * perWidth :=
+  Nat.min_le_right _ _
+
+/-- A corridor of no width passes no animals at all. -/
+theorem corridorMovers_zero_width (animals perWidth : Nat) :
+    corridorMovers animals 0 perWidth = 0 := by
+  simp [corridorMovers]
+
+/-- When the corridor can pass every animal trying to move, all
+of them move: the cap does not bind. -/
+theorem corridorMovers_all (animals width perWidth : Nat)
+    (h : animals ≤ width * perWidth) :
+    corridorMovers animals width perWidth = animals := by
+  unfold corridorMovers
+  omega
+
+/-- Animals that arrive through the corridor: the movers minus
+the `losses` lost on the way along the corridor. -/
+def corridorArrivals (animals width perWidth losses : Nat) : Nat :=
+  corridorMovers animals width perWidth - losses
+
+/-- The arrivals plus the losses recover the movers exactly, when
+the losses do not pass the movers: the corridor only moves
+animals between the arrived and the lost counts. -/
+theorem corridorArrivals_add_losses (animals width perWidth
+    losses : Nat) (h : losses ≤ corridorMovers animals width perWidth) :
+    corridorArrivals animals width perWidth losses + losses =
+      corridorMovers animals width perWidth := by
+  unfold corridorArrivals
+  exact Nat.sub_add_cancel h
+
+/-- Arrivals never pass the movers: a corridor delivers at most
+the animals that set out along it. -/
+theorem corridorArrivals_le_movers (animals width perWidth
+    losses : Nat) :
+    corridorArrivals animals width perWidth losses ≤
+      corridorMovers animals width perWidth := by
+  unfold corridorArrivals
+  exact Nat.sub_le _ _
+
+/-- Concrete case: 50 animals try to move along a corridor of
+width 3 passing 10 animals per unit of width, so 30 move. -/
+theorem corridorMovers_example : corridorMovers 50 3 10 = 30 := rfl
+
+/-- Concrete case: of those 30 movers, 5 are lost on the way, so
+25 animals arrive through the corridor. -/
+theorem corridorArrivals_example :
+    corridorArrivals 50 3 10 5 = 25 := rfl
 
 end Ecology.Core

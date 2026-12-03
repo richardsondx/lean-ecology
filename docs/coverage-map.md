@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-ecology.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 28. Other Lean work covers 2. Neither covers (the gap) 20. Total 50.
+Counts: Science in Lean covers 32. Other Lean work covers 2. Neither covers (the gap) 16. Total 50.
 
 ## Populations (8)
 
@@ -52,15 +52,15 @@ Counts: Science in Lean covers 28. Other Lean work covers 2. Neither covers (the
 | 26 | Sampling effort and completeness | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave7, foundAfterSurvey, foundAfterSurvey_le_pool, foundAfterSurvey_ge_found, foundAfterSurvey_full, foundAfterSurvey_no_new, completenessPercent, completenessPercent_le, completenessPercent_zero_found, completenessPercent_complete, foundAfterSurvey_example, foundAfterSurvey_example_cap, completenessPercent_example, completenessPercent_example_two |
 | 27 | Endemism share | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave7, nonEndemic, endemic_add_nonEndemic, nonEndemic_le, endemicPercent, endemicPercent_le, endemicPercent_zero_endemic, endemicPercent_all_endemic, nonEndemic_example, endemicPercent_example, endemicPercent_example_two |
 | 28 | Evenness from shares | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave7, maxShannonScaled, evennessPercent, evennessPercent_le, evennessPercent_nil, evennessPercent_singleton, evennessPercent_example, evennessPercent_example_four, evennessPercent_example_uneven |
-| 29 | Rarefaction curve form | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 29 | Rarefaction curve form | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave8, rarefactionCurve, rarefactionCurve_zero_sample, rarefactionCurve_zero_max, rarefactionCurve_le_max, rarefactionCurve_no_halfSat, rarefactionCurve_example, rarefactionCurve_example_two |
 
 ## Landscapes and evolutionary ecology (7)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 30 | Habitat patch connectivity | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 31 | Edge effect depth | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 32 | Corridor use by animals | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 30 | Habitat patch connectivity | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave8, connectedNeighbours, connectedNeighbours_nil, connectedNeighbours_cons_le, connectedNeighbours_cons_far, connectedNeighbours_le_length, connectivityPercent, connectivityPercent_le, connectivityPercent_nil, connectedNeighbours_example, connectivityPercent_example |
+| 31 | Edge effect depth | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave8, interiorSide, interiorSide_zero_depth, interiorSide_le, interiorSide_eq_zero_of_le, interiorArea, interiorArea_le_total, edgeArea, edgeArea_add_interior, interiorSide_example, edgeArea_example |
+| 32 | Corridor use by animals | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave8, corridorMovers, corridorMovers_le_animals, corridorMovers_le_capacity, corridorMovers_zero_width, corridorMovers_all, corridorArrivals, corridorArrivals_add_losses, corridorArrivals_le_movers, corridorMovers_example, corridorArrivals_example |
 | 33 | Island biogeography balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 34 | Local adaptation gradient | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 35 | Phenology shift with warming | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
