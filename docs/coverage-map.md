@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-ecology.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 12. Other Lean work covers 2. Neither covers (the gap) 36. Total 50.
+Counts: Science in Lean covers 16. Other Lean work covers 2. Neither covers (the gap) 32. Total 50.
 
 ## Populations (8)
 
@@ -26,15 +26,15 @@ Counts: Science in Lean covers 12. Other Lean work covers 2. Neither covers (the
 | 10 | Competitive exclusion | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave3, exclusionStep, exclusionStep_of_ge, exclusionStep_of_lt, exclusionStep_fst_gt_of_ge, exclusionStep_snd_lt_of_ge, exclusionStep_eq, exclusionStep_example, exclusionStep_example_two |
 | 11 | Mutualism benefit balance | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave3, mutualStep, mutualStep_fst, mutualStep_snd, mutualStep_fst_ge, mutualStep_snd_ge, mutualStep_fst_gt, mutualStep_fst_no_partner, mutualStep_example, mutualStep_example_two |
 | 12 | Parasite load effect | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave3, parasiteLoss, parasiteLoss_le_hosts, hostAfterParasites, hostAfterParasites_add_loss, hostAfterParasites_le, hostAfterParasites_no_parasites, hostAfterParasites_heavy, hostAfterParasites_example, hostAfterParasites_example_heavy |
-| 13 | Keystone species removal | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 14 | Apparent competition | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 15 | Pollination network links | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 13 | Keystone species removal | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave4, keystoneLoss, keystoneLoss_pos, afterKeystoneRemoval, afterKeystoneRemoval_le, afterKeystoneRemoval_add_loss, afterKeystoneRemoval_lt, afterKeystoneRemoval_no_dependents, afterKeystoneRemoval_example, keystoneLoss_example |
+| 14 | Apparent competition | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave4, apparentPredators, apparentPredators_ge, apparentPredators_no_preyA, apparentPreyBLoss, apparentPreyBLoss_le, apparentPreyBAfter, apparentPreyBAfter_add_loss, apparentPreyBAfter_no_preyA, apparentPredators_example, apparentPreyBAfter_example |
+| 15 | Pollination network links | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave4, possibleLinks, possibleLinks_zero_plants, possibleLinks_comm, possibleLinks_example, pollinationLinks, pollinationLinks_nil, pollinationLinks_cons, pollinationLinks_example |
 
 ## Food webs and ecosystems (7)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 16 | Trophic level energy share | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 16 | Trophic level energy share | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave4, trophicNext, trophicNext_le, trophicNext_lt, trophicLoss, trophicNext_add_loss, trophicLevel, trophicLevel_zero, trophicLevel_le, trophicNext_example, trophicLevel_example |
 | 17 | Food chain length limit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 18 | Nutrient cycle residence time | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 19 | Primary production from light | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |

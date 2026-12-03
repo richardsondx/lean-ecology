@@ -17,6 +17,10 @@ problems on the coverage bench, in the order the coverage map lists them:
 * Problem 10, competitive exclusion.
 * Problem 11, mutualism benefit balance.
 * Problem 12, parasite load effect.
+* Problem 13, keystone species removal.
+* Problem 14, apparent competition.
+* Problem 15, pollination network links.
+* Problem 16, trophic level energy share.
 
 This file uses Lean core only. Every proof in this file is complete.
 -/
@@ -700,5 +704,255 @@ theorem hostAfterParasites_example :
 /-- Concrete case: 50 parasites at 3 losses each remove all 100 hosts. -/
 theorem hostAfterParasites_example_heavy :
     hostAfterParasites 100 50 3 = 0 := rfl
+
+/-! ## Problem 13: Keystone species removal
+
+Textbook rule: a keystone species has an effect on its community far
+larger than its own abundance suggests. Removing it removes not only
+the keystone species itself but also the species that depend on it
+alone, so the community loses more species than the one removed, and
+it never gains species from a removal.
+-/
+
+/-- Species lost when a keystone species is removed: the keystone
+itself plus the `dependents` species that rely on it alone. -/
+def keystoneLoss (dependents : Nat) : Nat :=
+  dependents + 1
+
+/-- A keystone removal always loses at least the keystone itself. -/
+theorem keystoneLoss_pos (dependents : Nat) : 0 < keystoneLoss dependents := by
+  unfold keystoneLoss
+  omega
+
+/-- Species left in a community of `total` species after its keystone
+species, with `dependents` dependent species, is removed. -/
+def afterKeystoneRemoval (total dependents : Nat) : Nat :=
+  total - keystoneLoss dependents
+
+/-- A keystone removal never raises the species count. -/
+theorem afterKeystoneRemoval_le (total dependents : Nat) :
+    afterKeystoneRemoval total dependents ≤ total := by
+  unfold afterKeystoneRemoval
+  exact Nat.sub_le _ _
+
+/-- The species left plus the species lost recover the community
+exactly, when the loss does not exceed the community: the removal
+only moves species between the surviving and the lost counts. -/
+theorem afterKeystoneRemoval_add_loss (total dependents : Nat)
+    (h : keystoneLoss dependents ≤ total) :
+    afterKeystoneRemoval total dependents + keystoneLoss dependents =
+      total := by
+  unfold afterKeystoneRemoval
+  exact Nat.sub_add_cancel h
+
+/-- When the loss fits in the community, the removal strictly lowers
+the species count: the keystone effect is a real loss, not a shuffle. -/
+theorem afterKeystoneRemoval_lt (total dependents : Nat)
+    (h : keystoneLoss dependents ≤ total) :
+    afterKeystoneRemoval total dependents < total := by
+  have h1 : 0 < keystoneLoss dependents := keystoneLoss_pos dependents
+  unfold afterKeystoneRemoval
+  omega
+
+/-- With no dependent species, a removal loses exactly the keystone
+itself: the count falls by one. -/
+theorem afterKeystoneRemoval_no_dependents (total : Nat) :
+    afterKeystoneRemoval total 0 = total - 1 := rfl
+
+/-- Concrete case: removing a keystone with 4 dependent species from
+a community of 20 species leaves 15 species. -/
+theorem afterKeystoneRemoval_example :
+    afterKeystoneRemoval 20 4 = 15 := rfl
+
+/-- Concrete case: a keystone with 4 dependent species accounts for a
+loss of 5 species, more than the one species removed. -/
+theorem keystoneLoss_example : keystoneLoss 4 = 5 := rfl
+
+/-! ## Problem 14: Apparent competition
+
+Textbook rule: two prey species that share a predator compete
+indirectly. More of the first prey supports more predators, and the
+extra predators eat more of the second prey, so the second prey falls
+even though the two prey never meet and share no food. With no first
+prey there is no boost to the predators and no indirect harm.
+-/
+
+/-- Predators supported when the first prey is present: the base
+predator count plus `gain` extra predators per individual of the
+first prey. -/
+def apparentPredators (basePredators preyA gain : Nat) : Nat :=
+  basePredators + gain * preyA
+
+/-- The first prey never lowers the predator count. -/
+theorem apparentPredators_ge (basePredators preyA gain : Nat) :
+    basePredators ≤ apparentPredators basePredators preyA gain := by
+  unfold apparentPredators
+  exact Nat.le_add_right _ _
+
+/-- With no first prey, the predator count is unchanged: no indirect
+effect without the shared prey. -/
+theorem apparentPredators_no_preyA (basePredators gain : Nat) :
+    apparentPredators basePredators 0 gain = basePredators := by
+  simp [apparentPredators]
+
+/-- Second prey lost to apparent competition: the extra predators
+from the first prey, each taking `perPredator` of the second prey,
+capped at the second prey present. -/
+def apparentPreyBLoss (preyB preyA gain perPredator : Nat) : Nat :=
+  min preyB (gain * preyA * perPredator)
+
+/-- Apparent competition never removes more of the second prey than
+are present. -/
+theorem apparentPreyBLoss_le (preyB preyA gain perPredator : Nat) :
+    apparentPreyBLoss preyB preyA gain perPredator ≤ preyB :=
+  Nat.min_le_left _ _
+
+/-- Second prey left after apparent competition has acted. -/
+def apparentPreyBAfter (preyB preyA gain perPredator : Nat) : Nat :=
+  preyB - apparentPreyBLoss preyB preyA gain perPredator
+
+/-- The second prey left plus the losses recover the second prey
+exactly: apparent competition only moves the second prey between the
+surviving and the lost counts. -/
+theorem apparentPreyBAfter_add_loss (preyB preyA gain perPredator : Nat) :
+    apparentPreyBAfter preyB preyA gain perPredator +
+      apparentPreyBLoss preyB preyA gain perPredator = preyB := by
+  have h1 : apparentPreyBLoss preyB preyA gain perPredator ≤ preyB :=
+    apparentPreyBLoss_le preyB preyA gain perPredator
+  unfold apparentPreyBAfter
+  omega
+
+/-- With no first prey, the second prey is unharmed: the indirect
+competition vanishes. -/
+theorem apparentPreyBAfter_no_preyA (preyB gain perPredator : Nat) :
+    apparentPreyBAfter preyB 0 gain perPredator = preyB := by
+  simp [apparentPreyBAfter, apparentPreyBLoss]
+
+/-- Concrete case: 10 base predators with a gain of 2 per first prey
+and 30 first prey support 70 predators. -/
+theorem apparentPredators_example : apparentPredators 10 30 2 = 70 := rfl
+
+/-- Concrete case: 100 second prey, 30 first prey at a gain of 2 and
+1 loss per extra predator leave 40 second prey. -/
+theorem apparentPreyBAfter_example :
+    apparentPreyBAfter 100 30 2 1 = 40 := rfl
+
+/-! ## Problem 15: Pollination network links
+
+Textbook rule: a pollination network links plants to the pollinators
+that visit them. With `p` plant species and `q` pollinator species
+there are `p * q` possible links, the total realised links are the
+sum of the per-plant link counts, and the realised links can never
+pass the possible links when each plant links to each pollinator at
+most once.
+-/
+
+/-- Possible links in a pollination network: every plant species
+could in principle link to every pollinator species. -/
+def possibleLinks (plants pollinators : Nat) : Nat :=
+  plants * pollinators
+
+/-- With no plant species there are no possible links. -/
+theorem possibleLinks_zero_plants (pollinators : Nat) :
+    possibleLinks 0 pollinators = 0 := by
+  simp [possibleLinks]
+
+/-- The possible links are symmetric in plants and pollinators: the
+network is bipartite, so swapping the two sides changes nothing. -/
+theorem possibleLinks_comm (plants pollinators : Nat) :
+    possibleLinks plants pollinators = possibleLinks pollinators plants := by
+  unfold possibleLinks
+  exact Nat.mul_comm _ _
+
+/-- Concrete case: 3 plant species and 4 pollinator species allow 12
+possible links. -/
+theorem possibleLinks_example : possibleLinks 3 4 = 12 := rfl
+
+/-- The realised links of a pollination network: the sum of the
+per-plant link counts, one count per plant species. -/
+def pollinationLinks (counts : List Nat) : Nat :=
+  counts.sum
+
+/-- No plant species means no realised links. -/
+theorem pollinationLinks_nil : pollinationLinks [] = 0 := rfl
+
+/-- The realised links split into the first plant's links plus the
+links of the remaining plants. -/
+theorem pollinationLinks_cons (c : Nat) (rest : List Nat) :
+    pollinationLinks (c :: rest) = c + pollinationLinks rest := rfl
+
+/-- Concrete case: per-plant link counts 3, 0 and 5 give 8 realised
+links in total. -/
+theorem pollinationLinks_example : pollinationLinks [3, 0, 5] = 8 := rfl
+
+/-! ## Problem 16: Trophic level energy share
+
+Textbook rule: energy falls steeply up a food chain. Under the ten
+percent law, only about a tenth of the energy at one trophic level
+reaches the next level, the rest is lost as heat, waste and work. So
+energy never rises from one level to the next, a positive level
+strictly loses energy, and repeated steps shrink the share further.
+-/
+
+/-- Energy reaching the next trophic level: a tenth of the energy at
+this level, in whole energy units. -/
+def trophicNext (energy : Nat) : Nat :=
+  energy / 10
+
+/-- A trophic step never raises the energy. -/
+theorem trophicNext_le (energy : Nat) : trophicNext energy ≤ energy :=
+  Nat.div_le_self _ _
+
+/-- A positive energy strictly falls at the next trophic level: the
+loss side of the ten percent law. -/
+theorem trophicNext_lt (energy : Nat) (h0 : 0 < energy) :
+    trophicNext energy < energy := by
+  unfold trophicNext
+  exact Nat.div_lt_self h0 (by omega)
+
+/-- Energy lost in one trophic step. -/
+def trophicLoss (energy : Nat) : Nat :=
+  energy - trophicNext energy
+
+/-- The energy reaching the next level plus the energy lost recover
+the energy exactly: the step only splits energy between the share
+passed on and the share lost. -/
+theorem trophicNext_add_loss (energy : Nat) :
+    trophicNext energy + trophicLoss energy = energy := by
+  have h1 : trophicNext energy ≤ energy := trophicNext_le energy
+  unfold trophicLoss
+  omega
+
+/-- Energy after `levels` trophic steps from `energy`. -/
+def trophicLevel (energy : Nat) : Nat → Nat
+  | 0 => energy
+  | n + 1 => trophicNext (trophicLevel energy n)
+
+/-- Zero trophic steps leave the energy unchanged. -/
+theorem trophicLevel_zero (energy : Nat) : trophicLevel energy 0 = energy :=
+  rfl
+
+/-- After any number of trophic steps the energy is at or below the
+starting energy: the share only ever shrinks up the food chain. -/
+theorem trophicLevel_le (energy : Nat) :
+    ∀ n : Nat, trophicLevel energy n ≤ energy := by
+  intro n
+  induction n with
+  | zero => exact Nat.le_refl energy
+  | succ m ih =>
+    have h1 : trophicLevel energy (m + 1) =
+        trophicNext (trophicLevel energy m) := rfl
+    rw [h1]
+    have h2 : trophicNext (trophicLevel energy m) ≤ trophicLevel energy m :=
+      trophicNext_le _
+    omega
+
+/-- Concrete case: 1000 energy units pass 100 units to the next
+trophic level. -/
+theorem trophicNext_example : trophicNext 1000 = 100 := rfl
+
+/-- Concrete case: 10000 energy units leave 100 units after two
+trophic steps, a hundredth of the start. -/
+theorem trophicLevel_example : trophicLevel 10000 2 = 100 := rfl
 
 end Ecology.Core
