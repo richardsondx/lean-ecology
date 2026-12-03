@@ -21,6 +21,10 @@ problems on the coverage bench, in the order the coverage map lists them:
 * Problem 14, apparent competition.
 * Problem 15, pollination network links.
 * Problem 16, trophic level energy share.
+* Problem 17, food chain length limit.
+* Problem 18, nutrient cycle residence time.
+* Problem 19, primary production from light.
+* Problem 20, decomposition rate factors.
 
 This file uses Lean core only. Every proof in this file is complete.
 -/
@@ -954,5 +958,251 @@ theorem trophicNext_example : trophicNext 1000 = 100 := rfl
 /-- Concrete case: 10000 energy units leave 100 units after two
 trophic steps, a hundredth of the start. -/
 theorem trophicLevel_example : trophicLevel 10000 2 = 100 := rfl
+
+/-! ## Problem 17: Food chain length limit
+
+Textbook rule: a food chain cannot run forever. Each link passes on
+only about a tenth of the energy it receives, so the energy left falls
+at every link, and once the starting energy is below the amount a
+further link needs, the chain stops: a start below ten units supports
+no further link at all, and a start below a thousand units is gone
+after three links. Chain length is limited by starting energy.
+-/
+
+/-- Energy left after `n` links of a food chain that starts with
+`energy` units, each link passing on a tenth of what it receives. -/
+def chainEnergy (energy : Nat) : Nat → Nat
+  | 0 => energy
+  | n + 1 => chainEnergy energy n / 10
+
+/-- Zero links leave the starting energy unchanged. -/
+theorem chainEnergy_zero (energy : Nat) : chainEnergy energy 0 = energy :=
+  rfl
+
+/-- After any number of links the energy is at or below the starting
+energy: a chain never gains energy along its length. -/
+theorem chainEnergy_le (energy : Nat) :
+    ∀ n : Nat, chainEnergy energy n ≤ energy := by
+  intro n
+  induction n with
+  | zero => exact Nat.le_refl energy
+  | succ m ih =>
+    have h1 : chainEnergy energy (m + 1) = chainEnergy energy m / 10 := rfl
+    rw [h1]
+    have h2 : chainEnergy energy m / 10 ≤ chainEnergy energy m :=
+      Nat.div_le_self _ _
+    omega
+
+/-- A start below ten units supports no further link: after one link
+no energy is left, so the chain has length zero beyond its base. -/
+theorem chainEnergy_one_eq_zero_of_lt (energy : Nat) (h : energy < 10) :
+    chainEnergy energy 1 = 0 := by
+  have h1 : chainEnergy energy 1 = energy / 10 := rfl
+  rw [h1]
+  omega
+
+/-- A start below a thousand units is gone after three links: the
+chain length is at most three for such a start. -/
+theorem chainEnergy_three_eq_zero_of_lt (energy : Nat) (h : energy < 1000) :
+    chainEnergy energy 3 = 0 := by
+  have h1 : chainEnergy energy 3 = energy / 10 / 10 / 10 := rfl
+  rw [h1]
+  omega
+
+/-- Concrete case: 10000 energy units leave 1000 after one link and
+10 after three links. -/
+theorem chainEnergy_example : chainEnergy 10000 1 = 1000 := rfl
+
+/-- Concrete case: 10000 energy units leave 10 after three links. -/
+theorem chainEnergy_example_three : chainEnergy 10000 3 = 10 := rfl
+
+/-- Concrete case: 500 energy units leave nothing after three links,
+so a chain starting at 500 has at most three links. -/
+theorem chainEnergy_example_limit : chainEnergy 500 3 = 0 := rfl
+
+/-! ## Problem 18: Nutrient cycle residence time
+
+Textbook rule: the residence time of a nutrient in a pool is the size
+of the pool divided by the rate at which the nutrient leaves the pool.
+A bigger pool holds the nutrient longer, a pool with no nutrient has
+residence time zero, and the residence time times the outflow rate
+never passes the pool size, recovering it exactly when the outflow
+divides the pool evenly.
+-/
+
+/-- Residence time of a nutrient: a pool of `stock` units losing
+`outflow` units per time step stays in the pool for
+`stock / outflow` time steps. -/
+def residenceTime (stock outflow : Nat) : Nat :=
+  stock / outflow
+
+/-- The residence time times the outflow rate never passes the pool
+size: the nutrient counted as resident never exceeds the pool. -/
+theorem residenceTime_mul_outflow_le (stock outflow : Nat) :
+    residenceTime stock outflow * outflow ≤ stock :=
+  Nat.div_mul_le_self _ _
+
+/-- When the outflow divides the pool evenly, the residence time times
+the outflow rate recovers the pool exactly: the residence time really
+does solve `time * outflow = stock`. -/
+theorem residenceTime_mul_outflow (stock outflow : Nat)
+    (h : outflow ∣ stock) :
+    residenceTime stock outflow * outflow = stock :=
+  Nat.div_mul_cancel h
+
+/-- An empty pool has residence time zero, whatever the outflow. -/
+theorem residenceTime_zero_stock (outflow : Nat) :
+    residenceTime 0 outflow = 0 := by
+  simp [residenceTime]
+
+/-- The residence time never passes the pool size when the outflow is
+at least one unit per step. -/
+theorem residenceTime_le_stock (stock outflow : Nat) (h : 0 < outflow) :
+    residenceTime stock outflow ≤ stock := by
+  unfold residenceTime
+  exact Nat.div_le_self _ _
+
+/-- Concrete case: a pool of 1000 units losing 20 units per step has
+a residence time of 50 steps. -/
+theorem residenceTime_example : residenceTime 1000 20 = 50 := rfl
+
+/-- Concrete case: a pool of 300 units losing 10 units per step has
+a residence time of 30 steps. -/
+theorem residenceTime_example_two : residenceTime 300 10 = 30 := rfl
+
+/-! ## Problem 19: Primary production from light
+
+Textbook rule: primary production is set by the light plants receive.
+Each unit of light is converted at a fixed rate into new plant matter,
+so production rises with light, no light means no production, and
+doubling the light doubles the production at the same rate.
+-/
+
+/-- Primary production from light: `light` units of light converted
+at `perLight` units of new plant matter per unit of light. -/
+def primaryProduction (light perLight : Nat) : Nat :=
+  light * perLight
+
+/-- With no light there is no primary production. -/
+theorem primaryProduction_zero_light (perLight : Nat) :
+    primaryProduction 0 perLight = 0 := by
+  simp [primaryProduction]
+
+/-- With a conversion rate of zero there is no primary production,
+however much light there is. -/
+theorem primaryProduction_zero_rate (light : Nat) :
+    primaryProduction light 0 = 0 := by
+  simp [primaryProduction]
+
+/-- More light never lowers production at the same rate: production
+is monotone in light. -/
+theorem primaryProduction_mono_light (light₁ light₂ perLight : Nat)
+    (h : light₁ ≤ light₂) :
+    primaryProduction light₁ perLight ≤ primaryProduction light₂ perLight := by
+  unfold primaryProduction
+  exact Nat.mul_le_mul_right perLight h
+
+/-- Doubling the light doubles the production at the same rate. -/
+theorem primaryProduction_double_light (light perLight : Nat) :
+    primaryProduction (2 * light) perLight =
+      2 * primaryProduction light perLight := by
+  unfold primaryProduction
+  exact Nat.mul_assoc 2 light perLight
+
+/-- With positive light and a positive rate, production is positive:
+light really does make new plant matter. -/
+theorem primaryProduction_pos (light perLight : Nat)
+    (hl : 0 < light) (hr : 0 < perLight) :
+    0 < primaryProduction light perLight := by
+  unfold primaryProduction
+  exact Nat.mul_pos hl hr
+
+/-- Concrete case: 100 units of light at 3 units of production per
+unit of light give 300 units of production. -/
+theorem primaryProduction_example : primaryProduction 100 3 = 300 := rfl
+
+/-- Concrete case: 40 units of light at 2 units of production per
+unit of light give 80 units of production. -/
+theorem primaryProduction_example_two : primaryProduction 40 2 = 80 := rfl
+
+/-! ## Problem 20: Decomposition rate factors
+
+Textbook rule: decomposition is faster when it is warmer and wetter.
+The amount of litter broken down in a period is set by the temperature
+factor times the moisture factor times a base rate, capped at the
+litter present. A zero temperature or moisture factor stops
+decomposition, and a heavy enough rate breaks down all the litter.
+-/
+
+/-- Litter broken down in one period: the temperature factor times
+the moisture factor times the base rate `perFactor`, capped at the
+`litter` present. -/
+def decompLoss (litter tempFactor moistureFactor perFactor : Nat) : Nat :=
+  min litter (tempFactor * moistureFactor * perFactor)
+
+/-- Decomposition never breaks down more litter than is present. -/
+theorem decompLoss_le (litter tempFactor moistureFactor perFactor : Nat) :
+    decompLoss litter tempFactor moistureFactor perFactor ≤ litter :=
+  Nat.min_le_left _ _
+
+/-- Litter left after one period of decomposition. -/
+def litterAfterDecomp (litter tempFactor moistureFactor perFactor : Nat) :
+    Nat :=
+  litter - decompLoss litter tempFactor moistureFactor perFactor
+
+/-- The litter left plus the litter broken down recover the litter
+exactly: decomposition only moves litter between the remaining and
+the broken down counts. -/
+theorem litterAfterDecomp_add_loss
+    (litter tempFactor moistureFactor perFactor : Nat) :
+    litterAfterDecomp litter tempFactor moistureFactor perFactor +
+      decompLoss litter tempFactor moistureFactor perFactor = litter := by
+  have h1 : decompLoss litter tempFactor moistureFactor perFactor ≤ litter :=
+    decompLoss_le litter tempFactor moistureFactor perFactor
+  unfold litterAfterDecomp
+  omega
+
+/-- Decomposition never raises the litter count. -/
+theorem litterAfterDecomp_le
+    (litter tempFactor moistureFactor perFactor : Nat) :
+    litterAfterDecomp litter tempFactor moistureFactor perFactor ≤
+      litter := by
+  unfold litterAfterDecomp
+  exact Nat.sub_le _ _
+
+/-- A zero temperature factor stops decomposition: no litter is lost. -/
+theorem litterAfterDecomp_zero_temp (litter moistureFactor perFactor : Nat) :
+    litterAfterDecomp litter 0 moistureFactor perFactor = litter := by
+  simp [litterAfterDecomp, decompLoss]
+
+/-- A zero moisture factor stops decomposition: no litter is lost. -/
+theorem litterAfterDecomp_zero_moisture
+    (litter tempFactor perFactor : Nat) :
+    litterAfterDecomp litter tempFactor 0 perFactor = litter := by
+  simp [litterAfterDecomp, decompLoss]
+
+/-- When the factor rate reaches the whole litter, all of it is
+broken down in one period. -/
+theorem litterAfterDecomp_heavy
+    (litter tempFactor moistureFactor perFactor : Nat)
+    (h : litter ≤ tempFactor * moistureFactor * perFactor) :
+    litterAfterDecomp litter tempFactor moistureFactor perFactor = 0 := by
+  have h1 : decompLoss litter tempFactor moistureFactor perFactor =
+      litter := by
+    unfold decompLoss
+    omega
+  unfold litterAfterDecomp
+  rw [h1]
+  exact Nat.sub_self _
+
+/-- Concrete case: temperature factor 2, moisture factor 3 and a base
+rate of 5 break down 30 of 100 units of litter, leaving 70. -/
+theorem litterAfterDecomp_example :
+    litterAfterDecomp 100 2 3 5 = 70 := rfl
+
+/-- Concrete case: temperature factor 10, moisture factor 10 and a
+base rate of 5 break down all 100 units of litter. -/
+theorem litterAfterDecomp_example_heavy :
+    litterAfterDecomp 100 10 10 5 = 0 := rfl
 
 end Ecology.Core
