@@ -49,6 +49,10 @@ problems on the coverage bench, in the order the coverage map lists them:
 * Problem 44, restoration success measure.
 * Problem 45, species range shift poleward.
 * Problem 46, ocean species depth shift.
+* Problem 47, fire regime change.
+* Problem 48, harvest quota from growth.
+* Problem 49, rewilding trophic cascade.
+* Problem 50, carbon stored in restored habitat.
 
 This file uses Lean core only. Every proof in this file is complete.
 -/
@@ -2984,5 +2988,375 @@ theorem speciesDepth_example : speciesDepth 200 25 4 1000 = 300 := rfl
 1000, not 1050. -/
 theorem speciesDepth_example_limit :
     speciesDepth 950 25 4 1000 = 1000 := rfl
+
+/-! ## Problem 47: Fire regime change
+
+Textbook rule: as the climate warms and dries, fires come more often.
+The fire frequency rises by a fixed extra number of fires for each
+decade of warming, so more decades never mean fewer fires, and the
+area burned in a period is the number of fires times the area each
+fire burns, capped at the total burnable area. A changed fire regime
+is exactly this shift: shorter intervals between fires and more of
+the landscape burned, up to the whole landscape.
+-/
+
+/-- Fires in a period after `decades` of warming: the base fire
+count `baseFires` plus `extraPerDecade` extra fires per decade. -/
+def fireFrequency (baseFires extraPerDecade decades : Nat) : Nat :=
+  baseFires + extraPerDecade * decades
+
+/-- Warming never lowers the fire frequency below its base count. -/
+theorem fireFrequency_ge_base (baseFires extraPerDecade decades : Nat) :
+    baseFires ≤ fireFrequency baseFires extraPerDecade decades := by
+  unfold fireFrequency
+  exact Nat.le_add_right _ _
+
+/-- With no decades of warming the fire regime is unchanged. -/
+theorem fireFrequency_zero_decades (baseFires extraPerDecade : Nat) :
+    fireFrequency baseFires extraPerDecade 0 = baseFires := by
+  simp [fireFrequency]
+
+/-- With no extra fires per decade the regime never changes, however
+many decades pass. -/
+theorem fireFrequency_zero_extra (baseFires decades : Nat) :
+    fireFrequency baseFires 0 decades = baseFires := by
+  simp [fireFrequency]
+
+/-- More decades of warming never mean fewer fires: the frequency is
+monotone in the number of decades. -/
+theorem fireFrequency_mono_decades (baseFires extraPerDecade decades₁
+    decades₂ : Nat) (h : decades₁ ≤ decades₂) :
+    fireFrequency baseFires extraPerDecade decades₁ ≤
+      fireFrequency baseFires extraPerDecade decades₂ := by
+  have h1 : extraPerDecade * decades₁ ≤ extraPerDecade * decades₂ :=
+    Nat.mul_le_mul_left extraPerDecade h
+  unfold fireFrequency
+  omega
+
+/-- A larger warming effect per decade never means fewer fires after
+the same number of decades. -/
+theorem fireFrequency_mono_extra (baseFires extra₁ extra₂ decades : Nat)
+    (h : extra₁ ≤ extra₂) :
+    fireFrequency baseFires extra₁ decades ≤
+      fireFrequency baseFires extra₂ decades := by
+  have h1 : extra₁ * decades ≤ extra₂ * decades :=
+    Nat.mul_le_mul_right decades h
+  unfold fireFrequency
+  omega
+
+/-- Area burned in a period: `fires` fires each burning `perFire`
+area units, capped at the total burnable area `totalArea`. -/
+def fireBurnedArea (totalArea perFire fires : Nat) : Nat :=
+  min totalArea (perFire * fires)
+
+/-- Fires never burn more than the total burnable area. -/
+theorem fireBurnedArea_le_total (totalArea perFire fires : Nat) :
+    fireBurnedArea totalArea perFire fires ≤ totalArea :=
+  Nat.min_le_left _ _
+
+/-- Area left unburned in a period. -/
+def fireUnburnedArea (totalArea perFire fires : Nat) : Nat :=
+  totalArea - fireBurnedArea totalArea perFire fires
+
+/-- The burned area plus the unburned area recover the total area
+exactly: a fire regime only splits the landscape between the burned
+and the unburned counts. -/
+theorem fireUnburnedArea_add_burned (totalArea perFire fires : Nat) :
+    fireUnburnedArea totalArea perFire fires +
+      fireBurnedArea totalArea perFire fires = totalArea := by
+  have h1 : fireBurnedArea totalArea perFire fires ≤ totalArea :=
+    fireBurnedArea_le_total totalArea perFire fires
+  unfold fireUnburnedArea
+  omega
+
+/-- With no fires, nothing burns. -/
+theorem fireBurnedArea_zero_fires (totalArea perFire : Nat) :
+    fireBurnedArea totalArea perFire 0 = 0 := by
+  simp [fireBurnedArea]
+
+/-- When the fires together would burn at least the whole area, the
+whole area burns: the regime saturates the landscape. -/
+theorem fireBurnedArea_full (totalArea perFire fires : Nat)
+    (h : totalArea ≤ perFire * fires) :
+    fireBurnedArea totalArea perFire fires = totalArea := by
+  unfold fireBurnedArea
+  omega
+
+/-- Concrete case: a base of 2 fires with 1 extra fire per decade
+gives 7 fires after 5 decades. -/
+theorem fireFrequency_example : fireFrequency 2 1 5 = 7 := rfl
+
+/-- Concrete case: 10 fires each burning 30 area units burn 300 of
+1000 area units. -/
+theorem fireBurnedArea_example : fireBurnedArea 1000 30 10 = 300 := rfl
+
+/-- Concrete case: the burned area is capped, 10 fires each burning
+30 area units burn all 200 area units, not 300. -/
+theorem fireBurnedArea_example_cap : fireBurnedArea 200 30 10 = 200 := rfl
+
+/-! ## Problem 48: Harvest quota from growth
+
+Textbook rule: a sustainable harvest takes only part of what a
+population grows. The stock grows by `growth` in a period, and the
+harvest quota is the requested take capped at that growth, so the
+harvest never takes more than grew and the stock after harvest never
+falls below where it started. A request above the growth is cut back
+to the growth itself: growth, not demand, sets the quota.
+-/
+
+/-- The harvest quota: the `requested` take capped at the period
+growth `growth`, so the quota never takes more than grew. -/
+def harvestQuota (growth requested : Nat) : Nat :=
+  min growth requested
+
+/-- The quota never passes the growth: the harvest takes at most
+what grew in the period. -/
+theorem harvestQuota_le_growth (growth requested : Nat) :
+    harvestQuota growth requested ≤ growth :=
+  Nat.min_le_left _ _
+
+/-- The quota never passes the requested take. -/
+theorem harvestQuota_le_requested (growth requested : Nat) :
+    harvestQuota growth requested ≤ requested :=
+  Nat.min_le_right _ _
+
+/-- A request at or below the growth is granted in full: the quota
+is exactly the request. -/
+theorem harvestQuota_eq_of_le (growth requested : Nat)
+    (h : requested ≤ growth) : harvestQuota growth requested = requested := by
+  unfold harvestQuota
+  omega
+
+/-- With no growth there is no quota: nothing grew, so nothing may
+be taken sustainably. -/
+theorem harvestQuota_zero_growth (requested : Nat) :
+    harvestQuota 0 requested = 0 := by
+  simp [harvestQuota]
+
+/-- Stock after harvest: the starting stock plus the period growth,
+minus the quota taken. -/
+def stockAfterHarvest (stock growth requested : Nat) : Nat :=
+  stock + growth - harvestQuota growth requested
+
+/-- The stock after harvest plus the quota recover the stock plus
+the growth exactly: the harvest only splits the grown stock between
+what is taken and what is left. -/
+theorem stockAfterHarvest_add_quota (stock growth requested : Nat) :
+    stockAfterHarvest stock growth requested +
+      harvestQuota growth requested = stock + growth := by
+  have h1 : harvestQuota growth requested ≤ growth :=
+    harvestQuota_le_growth growth requested
+  unfold stockAfterHarvest
+  omega
+
+/-- A sustainable harvest never lowers the stock below where it
+started: the quota takes at most the growth. -/
+theorem stockAfterHarvest_ge_stock (stock growth requested : Nat) :
+    stock ≤ stockAfterHarvest stock growth requested := by
+  have h1 : harvestQuota growth requested ≤ growth :=
+    harvestQuota_le_growth growth requested
+  unfold stockAfterHarvest
+  omega
+
+/-- The stock after harvest never passes the stock plus the growth. -/
+theorem stockAfterHarvest_le (stock growth requested : Nat) :
+    stockAfterHarvest stock growth requested ≤ stock + growth := by
+  unfold stockAfterHarvest
+  exact Nat.sub_le _ _
+
+/-- With no harvest requested, the stock keeps its whole growth. -/
+theorem stockAfterHarvest_no_request (stock growth : Nat) :
+    stockAfterHarvest stock growth 0 = stock + growth := by
+  simp [stockAfterHarvest, harvestQuota]
+
+/-- Concrete case: growth of 40 with a request of 25 gives a quota
+of 25. -/
+theorem harvestQuota_example : harvestQuota 40 25 = 25 := rfl
+
+/-- Concrete case: growth of 40 with a request of 60 gives a quota
+of 40, cut back to the growth. -/
+theorem harvestQuota_example_cap : harvestQuota 40 60 = 40 := rfl
+
+/-- Concrete case: a stock of 100 growing by 40 with a quota of 25
+taken leaves 115. -/
+theorem stockAfterHarvest_example : stockAfterHarvest 100 40 25 = 115 := rfl
+
+/-! ## Problem 49: Rewilding trophic cascade
+
+Textbook rule: reintroducing a top predator sets off a trophic
+cascade. The predators remove herbivores, and with fewer herbivores
+eating them, the plants recover: the gain in plants follows the loss
+in herbivores. No predators means no cascade, and the plant recovery
+is capped at the room the habitat has for plants.
+-/
+
+/-- Herbivores removed by reintroduced predators: `predators`
+predators each removing `perPredator` herbivores, capped at the
+herbivores present. -/
+def cascadeHerbivoreLoss (herbivores predators perPredator : Nat) : Nat :=
+  min herbivores (predators * perPredator)
+
+/-- The cascade never removes more herbivores than are present. -/
+theorem cascadeHerbivoreLoss_le (herbivores predators perPredator : Nat) :
+    cascadeHerbivoreLoss herbivores predators perPredator ≤ herbivores :=
+  Nat.min_le_left _ _
+
+/-- Herbivores left after the reintroduced predators have acted. -/
+def herbivoresAfterRewilding (herbivores predators perPredator : Nat) :
+    Nat :=
+  herbivores - cascadeHerbivoreLoss herbivores predators perPredator
+
+/-- The herbivores left plus the herbivores removed recover the
+herbivores exactly: the cascade only moves herbivores between the
+surviving and the removed counts. -/
+theorem herbivoresAfterRewilding_add_loss (herbivores predators
+    perPredator : Nat) :
+    herbivoresAfterRewilding herbivores predators perPredator +
+      cascadeHerbivoreLoss herbivores predators perPredator =
+        herbivores := by
+  have h1 : cascadeHerbivoreLoss herbivores predators perPredator ≤
+      herbivores :=
+    cascadeHerbivoreLoss_le herbivores predators perPredator
+  unfold herbivoresAfterRewilding
+  omega
+
+/-- Rewilding never raises the herbivore count. -/
+theorem herbivoresAfterRewilding_le (herbivores predators
+    perPredator : Nat) :
+    herbivoresAfterRewilding herbivores predators perPredator ≤
+      herbivores := by
+  unfold herbivoresAfterRewilding
+  exact Nat.sub_le _ _
+
+/-- With no predators reintroduced there is no cascade: the
+herbivores are unchanged. -/
+theorem herbivoresAfterRewilding_no_predators (herbivores
+    perPredator : Nat) :
+    herbivoresAfterRewilding herbivores 0 perPredator = herbivores := by
+  simp [herbivoresAfterRewilding, cascadeHerbivoreLoss]
+
+/-- Plants after the cascade: the starting plants `plants` plus
+`gainPerLoss` units of plant recovery for each herbivore removed,
+capped at the habitat plant capacity `plantCapacity`. -/
+def plantsAfterRewilding (plants gainPerLoss loss plantCapacity : Nat) :
+    Nat :=
+  min plantCapacity (plants + gainPerLoss * loss)
+
+/-- Plant recovery never passes the habitat plant capacity. -/
+theorem plantsAfterRewilding_le_capacity (plants gainPerLoss loss
+    plantCapacity : Nat) :
+    plantsAfterRewilding plants gainPerLoss loss plantCapacity ≤
+      plantCapacity :=
+  Nat.min_le_left _ _
+
+/-- The cascade never lowers the plant count, provided the plants
+started at or below the habitat capacity. -/
+theorem plantsAfterRewilding_ge_plants (plants gainPerLoss loss
+    plantCapacity : Nat) (h : plants ≤ plantCapacity) :
+    plants ≤ plantsAfterRewilding plants gainPerLoss loss
+      plantCapacity := by
+  unfold plantsAfterRewilding
+  omega
+
+/-- With no herbivores removed there is no plant recovery: the
+cascade needs the herbivore loss to act. -/
+theorem plantsAfterRewilding_no_loss (plants gainPerLoss
+    plantCapacity : Nat) (h : plants ≤ plantCapacity) :
+    plantsAfterRewilding plants gainPerLoss 0 plantCapacity = plants := by
+  unfold plantsAfterRewilding
+  omega
+
+/-- Concrete case: 5 reintroduced predators removing 4 herbivores
+each remove 20 of 100 herbivores, leaving 80. -/
+theorem herbivoresAfterRewilding_example :
+    herbivoresAfterRewilding 100 5 4 = 80 := rfl
+
+/-- Concrete case: 50 plants gaining 2 units per herbivore removed,
+with 20 herbivores removed, recover to 90 plants. -/
+theorem plantsAfterRewilding_example :
+    plantsAfterRewilding 50 2 20 200 = 90 := rfl
+
+/-- Concrete case: the recovery is capped, 50 plants gaining 2 units
+per herbivore removed with 20 removed reach the capacity of 80, not
+90. -/
+theorem plantsAfterRewilding_example_cap :
+    plantsAfterRewilding 50 2 20 80 = 80 := rfl
+
+/-! ## Problem 50: Carbon stored in restored habitat
+
+Textbook rule: restored habitat stores carbon as it grows back.
+Each unit of restored area stores carbon at a fixed rate per year,
+so the carbon stored rises with the area restored, with the storage
+rate, and with the years since restoration, and no years means no
+carbon stored yet. The total is capped at the storage capacity of
+the site: a restored habitat cannot store more carbon than the
+mature habitat it is growing back into.
+-/
+
+/-- Carbon stored in restored habitat: `area` units of restored
+area storing `perAreaPerYear` carbon units per area unit per year
+for `years` years, capped at the site capacity `siteCapacity`. -/
+def carbonStored (area perAreaPerYear years siteCapacity : Nat) : Nat :=
+  min siteCapacity (area * perAreaPerYear * years)
+
+/-- Stored carbon never passes the site capacity. -/
+theorem carbonStored_le_capacity (area perAreaPerYear years
+    siteCapacity : Nat) :
+    carbonStored area perAreaPerYear years siteCapacity ≤ siteCapacity :=
+  Nat.min_le_left _ _
+
+/-- With no restored area, no carbon is stored. -/
+theorem carbonStored_zero_area (perAreaPerYear years siteCapacity : Nat) :
+    carbonStored 0 perAreaPerYear years siteCapacity = 0 := by
+  simp [carbonStored]
+
+/-- With no years since restoration, no carbon is stored yet,
+however large the restored area is. -/
+theorem carbonStored_zero_years (area perAreaPerYear siteCapacity : Nat) :
+    carbonStored area perAreaPerYear 0 siteCapacity = 0 := by
+  simp [carbonStored]
+
+/-- More years never store less carbon at the same area and rate:
+the stored carbon is monotone in the years since restoration. -/
+theorem carbonStored_mono_years (area perAreaPerYear years₁ years₂
+    siteCapacity : Nat) (h : years₁ ≤ years₂) :
+    carbonStored area perAreaPerYear years₁ siteCapacity ≤
+      carbonStored area perAreaPerYear years₂ siteCapacity := by
+  have h1 : area * perAreaPerYear * years₁ ≤
+      area * perAreaPerYear * years₂ :=
+    Nat.mul_le_mul_left (area * perAreaPerYear) h
+  unfold carbonStored
+  omega
+
+/-- More restored area never stores less carbon at the same rate
+and over the same years. -/
+theorem carbonStored_mono_area (area₁ area₂ perAreaPerYear years
+    siteCapacity : Nat) (h : area₁ ≤ area₂) :
+    carbonStored area₁ perAreaPerYear years siteCapacity ≤
+      carbonStored area₂ perAreaPerYear years siteCapacity := by
+  have h1 : area₁ * perAreaPerYear * years ≤
+      area₂ * perAreaPerYear * years := by
+    have h2 : area₁ * perAreaPerYear ≤ area₂ * perAreaPerYear :=
+      Nat.mul_le_mul_right perAreaPerYear h
+    exact Nat.mul_le_mul_right years h2
+  unfold carbonStored
+  omega
+
+/-- When the uncapped storage reaches the site capacity, the stored
+carbon is exactly the capacity: the habitat is fully stocked. -/
+theorem carbonStored_full (area perAreaPerYear years siteCapacity : Nat)
+    (h : siteCapacity ≤ area * perAreaPerYear * years) :
+    carbonStored area perAreaPerYear years siteCapacity = siteCapacity := by
+  unfold carbonStored
+  omega
+
+/-- Concrete case: 10 area units storing 3 carbon units per unit
+per year store 150 carbon units after 5 years. -/
+theorem carbonStored_example : carbonStored 10 3 5 1000 = 150 := rfl
+
+/-- Concrete case: the storage is capped, 10 area units storing 3
+per unit per year for 5 years reach the site capacity of 100, not
+150. -/
+theorem carbonStored_example_cap : carbonStored 10 3 5 100 = 100 := rfl
 
 end Ecology.Core
