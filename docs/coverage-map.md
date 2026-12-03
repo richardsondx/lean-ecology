@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-ecology.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 40. Other Lean work covers 2. Neither covers (the gap) 8. Total 50.
+Counts: Science in Lean covers 44. Other Lean work covers 2. Neither covers (the gap) 4. Total 50.
 
 ## Populations (8)
 
@@ -76,15 +76,15 @@ Counts: Science in Lean covers 40. Other Lean work covers 2. Neither covers (the
 | 40 | Reserve design, one large or several small | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-03, reserveEffectiveLarge, reserveEffectiveSmall, reserveEffectiveLarge_le, reserveEffectiveSmall_le, reserveEffectiveSmall_one, reserveEffectiveSmall_le_large, reserveEffectiveSmall_mono_count, reserveEffectiveLarge_example, reserveEffectiveSmall_example |
 | 41 | Galton-Watson branching process | Other Lean work covers | Lean 4 and Mathlib formalisations registered in the Palomar registry, branching processes and the infection tree under an SIR epidemic model, checked 2 Dec 2026 |
 | 42 | Infection tree height in epidemics | Other Lean work covers | Lean 4 and Mathlib formalisations registered in the Palomar registry, branching processes and the infection tree under an SIR epidemic model, checked 2 Dec 2026 |
-| 43 | Wildlife disease spillover path | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 44 | Restoration success measure | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 43 | Wildlife disease spillover path | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-03-wave3, wildlifeToLivestock, livestockToHuman, spilloverPathCases, wildlifeToLivestock_le, livestockToHuman_le, spilloverPathCases_le, spilloverPathCases_zero_wild, spilloverPathCases_zero_bridge, spilloverPathCases_mono_wild, spilloverPathCases_example, spilloverPathCases_example_cap |
+| 44 | Restoration success measure | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-03-wave3, restoredEffective, restorationDeficit, restorationPercent, restoredEffective_le_target, restoredEffective_le_restored, restoredEffective_add_deficit, restorationDeficit_eq_zero_iff, restorationDeficit_pos_iff, restoredEffective_mono_restored, restorationPercent_zero, restorationPercent_full, restorationDeficit_example, restorationPercent_example, restorationPercent_example_cap |
 
 ## Climate impacts and management (6)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 45 | Species range shift poleward | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 46 | Ocean species depth shift | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 45 | Species range shift poleward | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-03-wave3, rangeCentre, rangeCentre_le_pole, rangeCentre_ge_start, rangeCentre_zero_decades, rangeCentre_zero_shift, rangeCentre_mono_decades, rangeCentre_mono_shift, rangeCentre_example, rangeCentre_example_pole |
+| 46 | Ocean species depth shift | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-03-wave3, speciesDepth, speciesDepth_le_limit, speciesDepth_ge_start, speciesDepth_zero_decades, speciesDepth_zero_shift, speciesDepth_mono_decades, speciesDepth_mono_shift, speciesDepth_example, speciesDepth_example_limit |
 | 47 | Fire regime change | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 48 | Harvest quota from growth | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 49 | Rewilding trophic cascade | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
