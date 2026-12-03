@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-ecology.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 32. Other Lean work covers 2. Neither covers (the gap) 16. Total 50.
+Counts: Science in Lean covers 36. Other Lean work covers 2. Neither covers (the gap) 12. Total 50.
 
 ## Populations (8)
 
@@ -61,10 +61,10 @@ Counts: Science in Lean covers 32. Other Lean work covers 2. Neither covers (the
 | 30 | Habitat patch connectivity | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave8, connectedNeighbours, connectedNeighbours_nil, connectedNeighbours_cons_le, connectedNeighbours_cons_far, connectedNeighbours_le_length, connectivityPercent, connectivityPercent_le, connectivityPercent_nil, connectedNeighbours_example, connectivityPercent_example |
 | 31 | Edge effect depth | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave8, interiorSide, interiorSide_zero_depth, interiorSide_le, interiorSide_eq_zero_of_le, interiorArea, interiorArea_le_total, edgeArea, edgeArea_add_interior, interiorSide_example, edgeArea_example |
 | 32 | Corridor use by animals | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave8, corridorMovers, corridorMovers_le_animals, corridorMovers_le_capacity, corridorMovers_zero_width, corridorMovers_all, corridorArrivals, corridorArrivals_add_losses, corridorArrivals_le_movers, corridorMovers_example, corridorArrivals_example |
-| 33 | Island biogeography balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 34 | Local adaptation gradient | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 35 | Phenology shift with warming | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 36 | Giving-up density in foraging | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 33 | Island biogeography balance | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave9, islandImmigration, islandImmigration_le_missing, islandImmigration_zero_at_pool, islandSpeciesNext, islandSpeciesNext_le_pool, islandSpeciesNext_add_extinct, islandSpeciesNext_no_extinction, islandImmigration_example, islandSpeciesNext_example |
+| 34 | Local adaptation gradient | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave9, adaptationLoss, adaptationLoss_le, localFitness, localFitness_add_loss, localFitness_le, localFitness_home, localFitness_far, localFitness_example, localFitness_example_far |
+| 35 | Phenology shift with warming | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave9, phenologyShift, phenologyShift_le, phenologyDay, phenologyDay_add_shift, phenologyDay_le, phenologyDay_no_warming, phenologyDay_heavy, phenologyDay_example, phenologyDay_example_two |
+| 36 | Giving-up density in foraging | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave9, givingUpDensity, givingUpDensity_eq, givingUpDensity_ge_metabolic, givingUpDensity_zero_costs, patchRemaining, patchRemaining_le_initial, patchRemaining_le_givingUp, patchRemaining_eq_givingUp, harvestedAmount, harvestedAmount_add_remaining, harvestedAmount_zero_of_le, givingUpDensity_example, harvestedAmount_example, harvestedAmount_example_poor |
 
 ## Conservation, invasion and disease (8)
 
