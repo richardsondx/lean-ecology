@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-ecology.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 20. Other Lean work covers 2. Neither covers (the gap) 28. Total 50.
+Counts: Science in Lean covers 24. Other Lean work covers 2. Neither covers (the gap) 24. Total 50.
 
 ## Populations (8)
 
@@ -39,15 +39,15 @@ Counts: Science in Lean covers 20. Other Lean work covers 2. Neither covers (the
 | 18 | Nutrient cycle residence time | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave5, residenceTime, residenceTime_mul_outflow_le, residenceTime_mul_outflow, residenceTime_zero_stock, residenceTime_le_stock, residenceTime_example, residenceTime_example_two |
 | 19 | Primary production from light | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave5, primaryProduction, primaryProduction_zero_light, primaryProduction_zero_rate, primaryProduction_mono_light, primaryProduction_double_light, primaryProduction_pos, primaryProduction_example, primaryProduction_example_two |
 | 20 | Decomposition rate factors | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave5, decompLoss, decompLoss_le, litterAfterDecomp, litterAfterDecomp_add_loss, litterAfterDecomp_le, litterAfterDecomp_zero_temp, litterAfterDecomp_zero_moisture, litterAfterDecomp_heavy, litterAfterDecomp_example, litterAfterDecomp_example_heavy |
-| 21 | Ecosystem respiration balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 22 | Top-down and bottom-up control | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 21 | Ecosystem respiration balance | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave6, totalRespiration, totalRespiration_eq, netEcosystemProduction, netEcosystemProduction_le, netEcosystemProduction_add_respiration, netEcosystemProduction_no_respiration, netEcosystemProduction_balanced, totalRespiration_example, netEcosystemProduction_example, netEcosystemProduction_example_sink |
+| 22 | Top-down and bottom-up control | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave6, bottomUpGain, topDownLoss, topDownLoss_le, plantAfterControl, plantAfterControl_add_loss, plantAfterControl_le, plantAfterControl_no_herbivores, plantAfterControl_no_nutrients, bottomUpGain_example, plantAfterControl_example, plantAfterControl_example_top_down |
 
 ## Biodiversity and sampling (7)
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 23 | Species richness count | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 24 | Shannon diversity index | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 23 | Species richness count | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave6, richness, richness_nil, richness_zero_cons, richness_pos_cons, richness_le_length, richness_singleton_pos, richness_example, richness_example_none, richness_example_all |
+| 24 | Shannon diversity index | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave6, log2Fuel, log2Floor, log2Floor_zero, log2Floor_one, log2Floor_example, log2Floor_example_ten, shannonScaled, shannonScaled_nil, shannonScaled_singleton, shannonScaled_le, shannonScaled_example, shannonScaled_example_single, shannonScaled_example_four |
 | 25 | Species-area curve | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 26 | Sampling effort and completeness | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 27 | Endemism share | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |

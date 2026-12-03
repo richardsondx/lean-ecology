@@ -25,6 +25,10 @@ problems on the coverage bench, in the order the coverage map lists them:
 * Problem 18, nutrient cycle residence time.
 * Problem 19, primary production from light.
 * Problem 20, decomposition rate factors.
+* Problem 21, ecosystem respiration balance.
+* Problem 22, top-down and bottom-up control.
+* Problem 23, species richness count.
+* Problem 24, Shannon diversity index.
 
 This file uses Lean core only. Every proof in this file is complete.
 -/
@@ -1204,5 +1208,304 @@ theorem litterAfterDecomp_example :
 base rate of 5 break down all 100 units of litter. -/
 theorem litterAfterDecomp_example_heavy :
     litterAfterDecomp 100 10 10 5 = 0 := rfl
+
+/-! ## Problem 21: Ecosystem respiration balance
+
+Textbook rule: an ecosystem takes in carbon through gross primary
+production and loses carbon through respiration. Total ecosystem
+respiration is autotrophic respiration by plants plus heterotrophic
+respiration by animals and microbes. Net ecosystem production is
+gross primary production minus total respiration: the ecosystem gains
+carbon exactly when production passes respiration, and the net plus
+the respiration recover the gross production exactly.
+-/
+
+/-- Total ecosystem respiration: autotrophic respiration plus
+heterotrophic respiration. -/
+def totalRespiration (autotrophic heterotrophic : Nat) : Nat :=
+  autotrophic + heterotrophic
+
+/-- Total respiration, written out as the sum of its two parts. -/
+theorem totalRespiration_eq (autotrophic heterotrophic : Nat) :
+    totalRespiration autotrophic heterotrophic =
+      autotrophic + heterotrophic := rfl
+
+/-- Net ecosystem production: gross primary production minus total
+respiration, in whole carbon units. -/
+def netEcosystemProduction (gpp autotrophic heterotrophic : Nat) : Nat :=
+  gpp - totalRespiration autotrophic heterotrophic
+
+/-- Net ecosystem production never passes gross primary production. -/
+theorem netEcosystemProduction_le (gpp autotrophic heterotrophic : Nat) :
+    netEcosystemProduction gpp autotrophic heterotrophic ≤ gpp := by
+  unfold netEcosystemProduction
+  exact Nat.sub_le _ _
+
+/-- When total respiration does not pass gross primary production,
+the net production plus the total respiration recover the gross
+production exactly: production splits into net gain and respiration. -/
+theorem netEcosystemProduction_add_respiration
+    (gpp autotrophic heterotrophic : Nat)
+    (h : totalRespiration autotrophic heterotrophic ≤ gpp) :
+    netEcosystemProduction gpp autotrophic heterotrophic +
+      totalRespiration autotrophic heterotrophic = gpp := by
+  unfold netEcosystemProduction
+  exact Nat.sub_add_cancel h
+
+/-- With no respiration at all, net production is the whole gross
+production. -/
+theorem netEcosystemProduction_no_respiration (gpp : Nat) :
+    netEcosystemProduction gpp 0 0 = gpp := by
+  simp [netEcosystemProduction, totalRespiration]
+
+/-- When respiration reaches gross production, net production is
+zero: the ecosystem balance is exactly even. -/
+theorem netEcosystemProduction_balanced
+    (gpp autotrophic heterotrophic : Nat)
+    (h : gpp ≤ totalRespiration autotrophic heterotrophic) :
+    netEcosystemProduction gpp autotrophic heterotrophic = 0 := by
+  unfold netEcosystemProduction
+  omega
+
+/-- Concrete case: gross production 1000, autotrophic respiration
+300 and heterotrophic respiration 200 give total respiration 500. -/
+theorem totalRespiration_example : totalRespiration 300 200 = 500 := rfl
+
+/-- Concrete case: gross production 1000 with respiration 300 and
+200 leaves a net ecosystem production of 500. -/
+theorem netEcosystemProduction_example :
+    netEcosystemProduction 1000 300 200 = 500 := rfl
+
+/-- Concrete case: gross production 400 with respiration 300 and
+200 gives net production zero, respiration passes production. -/
+theorem netEcosystemProduction_example_sink :
+    netEcosystemProduction 400 300 200 = 0 := rfl
+
+/-! ## Problem 22: Top-down and bottom-up control
+
+Textbook rule: plant biomass in a food web is controlled from two
+directions at once. Bottom-up control: more nutrients support more
+plant growth, so plants gain in proportion to the nutrient supply.
+Top-down control: more herbivores eat more plants, so plants lose in
+proportion to the herbivore count, up to the plants present after the
+nutrient gain. Either force alone moves the plants its own way, and
+together they set the balance.
+-/
+
+/-- Bottom-up gain: `nutrients` units of nutrient, each supporting
+`perNutrient` units of new plant growth. -/
+def bottomUpGain (nutrients perNutrient : Nat) : Nat :=
+  nutrients * perNutrient
+
+/-- Top-down loss: `herbivores` herbivores each eating `perHerbivore`
+plants, capped at the `plants` present. -/
+def topDownLoss (plants herbivores perHerbivore : Nat) : Nat :=
+  min plants (herbivores * perHerbivore)
+
+/-- Top-down losses never exceed the plants present. -/
+theorem topDownLoss_le (plants herbivores perHerbivore : Nat) :
+    topDownLoss plants herbivores perHerbivore ≤ plants :=
+  Nat.min_le_left _ _
+
+/-- Plants after both controls act: plants plus the bottom-up
+nutrient gain, minus the top-down herbivore loss counted against
+that larger total. -/
+def plantAfterControl (plants nutrients perNutrient herbivores
+    perHerbivore : Nat) : Nat :=
+  plants + bottomUpGain nutrients perNutrient -
+    topDownLoss (plants + bottomUpGain nutrients perNutrient)
+      herbivores perHerbivore
+
+/-- The plants left plus the top-down loss recover the plants plus
+the bottom-up gain exactly: top-down control only moves plants
+between the surviving and the eaten counts. -/
+theorem plantAfterControl_add_loss (plants nutrients perNutrient
+    herbivores perHerbivore : Nat) :
+    plantAfterControl plants nutrients perNutrient herbivores
+        perHerbivore +
+      topDownLoss (plants + bottomUpGain nutrients perNutrient)
+        herbivores perHerbivore =
+      plants + bottomUpGain nutrients perNutrient := by
+  have h1 : topDownLoss (plants + bottomUpGain nutrients perNutrient)
+      herbivores perHerbivore ≤
+      plants + bottomUpGain nutrients perNutrient :=
+    topDownLoss_le _ _ _
+  unfold plantAfterControl
+  omega
+
+/-- Plants after both controls never pass plants plus the bottom-up
+gain: top-down control never adds plants. -/
+theorem plantAfterControl_le (plants nutrients perNutrient herbivores
+    perHerbivore : Nat) :
+    plantAfterControl plants nutrients perNutrient herbivores
+        perHerbivore ≤
+      plants + bottomUpGain nutrients perNutrient := by
+  unfold plantAfterControl
+  exact Nat.sub_le _ _
+
+/-- With no herbivores there is no top-down loss, so the plants keep
+the full bottom-up gain: bottom-up control alone. -/
+theorem plantAfterControl_no_herbivores (plants nutrients perNutrient
+    perHerbivore : Nat) :
+    plantAfterControl plants nutrients perNutrient 0 perHerbivore =
+      plants + bottomUpGain nutrients perNutrient := by
+  simp [plantAfterControl, topDownLoss, bottomUpGain]
+
+/-- With no nutrients there is no bottom-up gain, so the plants only
+face the top-down loss: top-down control alone. -/
+theorem plantAfterControl_no_nutrients (plants herbivores
+    perHerbivore perNutrient : Nat) :
+    plantAfterControl plants 0 perNutrient herbivores perHerbivore =
+      plants - topDownLoss plants herbivores perHerbivore := by
+  simp [plantAfterControl, bottomUpGain]
+
+/-- Concrete case: 10 nutrients at 5 growth each give a bottom-up
+gain of 50. -/
+theorem bottomUpGain_example : bottomUpGain 10 5 = 50 := rfl
+
+/-- Concrete case: 100 plants, a bottom-up gain of 50, and 10
+herbivores eating 3 each leave 120 plants. -/
+theorem plantAfterControl_example :
+    plantAfterControl 100 10 5 10 3 = 120 := rfl
+
+/-- Concrete case: 100 plants with no nutrients and 10 herbivores
+eating 3 each leave 70 plants, top-down control alone. -/
+theorem plantAfterControl_example_top_down :
+    plantAfterControl 100 0 5 10 3 = 70 := rfl
+
+/-! ## Problem 23: Species richness count
+
+Textbook rule: species richness is the number of species present in
+a sample or a community. A species counts once when at least one
+individual of it is found, and it does not count when none are found,
+however many individuals the other species have. Richness never
+passes the number of species looked for, and a sample with every
+species present has richness equal to that number.
+-/
+
+/-- Species richness of a sample: the count of species whose
+individual count is positive, one entry per species looked for. -/
+def richness : List Nat → Nat
+  | [] => 0
+  | c :: cs => (if 0 < c then 1 else 0) + richness cs
+
+/-- No species looked for means a richness of zero. -/
+theorem richness_nil : richness [] = 0 := rfl
+
+/-- A species with no individuals adds nothing to the richness. -/
+theorem richness_zero_cons (cs : List Nat) :
+    richness (0 :: cs) = richness cs := by
+  simp [richness]
+
+/-- A species with individuals present adds exactly one to the
+richness, however many individuals it has. -/
+theorem richness_pos_cons (c : Nat) (cs : List Nat) (h : 0 < c) :
+    richness (c :: cs) = 1 + richness cs := by
+  simp [richness, h]
+
+/-- Richness never passes the number of species looked for. -/
+theorem richness_le_length : ∀ cs : List Nat, richness cs ≤ cs.length := by
+  intro cs
+  induction cs with
+  | nil => exact Nat.zero_le _
+  | cons c cs ih =>
+    unfold richness
+    by_cases h : 0 < c
+    · rw [if_pos h]
+      simp only [List.length_cons]
+      omega
+    · rw [if_neg h]
+      simp only [List.length_cons]
+      omega
+
+/-- A single species that is present has richness one. -/
+theorem richness_singleton_pos (c : Nat) (h : 0 < c) :
+    richness [c] = 1 := by
+  simp [richness, h]
+
+/-- Concrete case: counts 10, 0, 5 and 3 have richness 3, the zero
+count species is not present. -/
+theorem richness_example : richness [10, 0, 5, 3] = 3 := rfl
+
+/-- Concrete case: counts 0, 0 and 0 have richness 0, no species is
+present. -/
+theorem richness_example_none : richness [0, 0, 0] = 0 := rfl
+
+/-- Concrete case: counts 4, 7 and 1 have richness 3, every species
+looked for is present. -/
+theorem richness_example_all : richness [4, 7, 1] = 3 := rfl
+
+/-! ## Problem 24: Shannon diversity index
+
+Textbook rule: the Shannon diversity index combines richness and
+evenness. It is zero when only one species is present, it rises when
+individuals are spread over more species, and it is largest for a
+given total when the individuals are spread evenly. In integer form
+the index is recorded scaled by the total count: with total `N` and
+species counts `c`, the scaled index is `N * log2 N` minus the sum
+over species of `c * log2 c`, with `log2` the whole number log base
+two. One species gives zero, and an even split gives a positive
+scaled index that grows with the number of species.
+-/
+
+/-- Whole number log base two, computed by repeated halving with a
+fuel equal to the input, which always suffices. -/
+def log2Fuel : Nat → Nat → Nat
+  | 0, _ => 0
+  | fuel + 1, n => if n < 2 then 0 else 1 + log2Fuel fuel (n / 2)
+
+/-- Whole number log base two of `n`: the number of times `n` can be
+halved before it falls below two. -/
+def log2Floor (n : Nat) : Nat :=
+  log2Fuel n n
+
+/-- The log of zero is zero. -/
+theorem log2Floor_zero : log2Floor 0 = 0 := rfl
+
+/-- The log of one is zero. -/
+theorem log2Floor_one : log2Floor 1 = 0 := rfl
+
+/-- Concrete case: the log base two of 8 is 3. -/
+theorem log2Floor_example : log2Floor 8 = 3 := rfl
+
+/-- Concrete case: the log base two of 10 is 3. -/
+theorem log2Floor_example_ten : log2Floor 10 = 3 := rfl
+
+/-- The Shannon diversity index scaled by the total count: the
+total times its log, minus the sum over species of each count times
+its log, all in whole units. -/
+def shannonScaled (counts : List Nat) : Nat :=
+  counts.sum * log2Floor counts.sum -
+    (counts.map (fun c => c * log2Floor c)).sum
+
+/-- No species means a scaled Shannon index of zero. -/
+theorem shannonScaled_nil : shannonScaled [] = 0 := rfl
+
+/-- One species alone gives a scaled Shannon index of zero: there
+is no diversity in a single species community, however many
+individuals it has. -/
+theorem shannonScaled_singleton (n : Nat) : shannonScaled [n] = 0 := by
+  simp [shannonScaled]
+
+/-- The scaled Shannon index never passes the total times its log:
+the subtracted species terms never add to the index. -/
+theorem shannonScaled_le (counts : List Nat) :
+    shannonScaled counts ≤ counts.sum * log2Floor counts.sum := by
+  unfold shannonScaled
+  exact Nat.sub_le _ _
+
+/-- Concrete case: two species of 10 individuals each have a scaled
+Shannon index of 20, positive because the individuals are spread
+over two species. -/
+theorem shannonScaled_example : shannonScaled [10, 10] = 20 := rfl
+
+/-- Concrete case: one species of 100 individuals has a scaled
+Shannon index of 0. -/
+theorem shannonScaled_example_single : shannonScaled [100] = 0 := rfl
+
+/-- Concrete case: four species of 5 individuals each have a scaled
+Shannon index of 40, larger than the two species case at the same
+total of 20, because the individuals are spread over more species. -/
+theorem shannonScaled_example_four : shannonScaled [5, 5, 5, 5] = 40 := rfl
 
 end Ecology.Core
