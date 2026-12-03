@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-ecology.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 24. Other Lean work covers 2. Neither covers (the gap) 24. Total 50.
+Counts: Science in Lean covers 28. Other Lean work covers 2. Neither covers (the gap) 20. Total 50.
 
 ## Populations (8)
 
@@ -48,10 +48,10 @@ Counts: Science in Lean covers 24. Other Lean work covers 2. Neither covers (the
 |---|---|---|---|
 | 23 | Species richness count | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave6, richness, richness_nil, richness_zero_cons, richness_pos_cons, richness_le_length, richness_singleton_pos, richness_example, richness_example_none, richness_example_all |
 | 24 | Shannon diversity index | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave6, log2Fuel, log2Floor, log2Floor_zero, log2Floor_one, log2Floor_example, log2Floor_example_ten, shannonScaled, shannonScaled_nil, shannonScaled_singleton, shannonScaled_le, shannonScaled_example, shannonScaled_example_single, shannonScaled_example_four |
-| 25 | Species-area curve | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 26 | Sampling effort and completeness | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 27 | Endemism share | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 28 | Evenness from shares | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 25 | Species-area curve | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave7, speciesArea, speciesArea_zero_coef, speciesArea_zero_area, speciesArea_zero_exponent, speciesArea_one_exponent, speciesArea_mono_area, speciesArea_pos, speciesArea_example, speciesArea_example_two |
+| 26 | Sampling effort and completeness | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave7, foundAfterSurvey, foundAfterSurvey_le_pool, foundAfterSurvey_ge_found, foundAfterSurvey_full, foundAfterSurvey_no_new, completenessPercent, completenessPercent_le, completenessPercent_zero_found, completenessPercent_complete, foundAfterSurvey_example, foundAfterSurvey_example_cap, completenessPercent_example, completenessPercent_example_two |
+| 27 | Endemism share | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave7, nonEndemic, endemic_add_nonEndemic, nonEndemic_le, endemicPercent, endemicPercent_le, endemicPercent_zero_endemic, endemicPercent_all_endemic, nonEndemic_example, endemicPercent_example, endemicPercent_example_two |
+| 28 | Evenness from shares | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave7, maxShannonScaled, evennessPercent, evennessPercent_le, evennessPercent_nil, evennessPercent_singleton, evennessPercent_example, evennessPercent_example_four, evennessPercent_example_uneven |
 | 29 | Rarefaction curve form | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 
 ## Landscapes and evolutionary ecology (7)
