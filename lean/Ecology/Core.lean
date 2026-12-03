@@ -29,6 +29,10 @@ problems on the coverage bench, in the order the coverage map lists them:
 * Problem 22, top-down and bottom-up control.
 * Problem 23, species richness count.
 * Problem 24, Shannon diversity index.
+* Problem 25, species-area curve.
+* Problem 26, sampling effort and completeness.
+* Problem 27, endemism share.
+* Problem 28, evenness from shares.
 
 This file uses Lean core only. Every proof in this file is complete.
 -/
@@ -1507,5 +1511,265 @@ theorem shannonScaled_example_single : shannonScaled [100] = 0 := rfl
 Shannon index of 40, larger than the two species case at the same
 total of 20, because the individuals are spread over more species. -/
 theorem shannonScaled_example_four : shannonScaled [5, 5, 5, 5] = 40 := rfl
+
+/-! ## Problem 25: Species-area curve
+
+Textbook rule: the number of species found grows with the area
+sampled. The species-area curve is a power law: the species count is
+a constant for the habitat times the area raised to a fixed exponent,
+`S = c * A ^ z`. A larger area never holds fewer species on the
+curve, no habitat constant means no species, and an exponent of zero
+gives the constant itself, independent of area.
+-/
+
+/-- Species count on the species-area curve: a habitat constant
+`coef` times `area` raised to the exponent `exponent`. -/
+def speciesArea (coef area exponent : Nat) : Nat :=
+  coef * area ^ exponent
+
+/-- With no habitat constant there are no species, at any area. -/
+theorem speciesArea_zero_coef (area exponent : Nat) :
+    speciesArea 0 area exponent = 0 := by
+  simp [speciesArea]
+
+/-- With no area and a positive exponent there are no species: the
+curve starts at the origin. -/
+theorem speciesArea_zero_area (coef exponent : Nat) (h : 0 < exponent) :
+    speciesArea coef 0 exponent = 0 := by
+  simp [speciesArea, Nat.zero_pow h]
+
+/-- An exponent of zero gives the habitat constant itself: the count
+does not depend on area at all. -/
+theorem speciesArea_zero_exponent (coef area : Nat) :
+    speciesArea coef area 0 = coef := by
+  simp [speciesArea]
+
+/-- An exponent of one gives the constant times the area. -/
+theorem speciesArea_one_exponent (coef area : Nat) :
+    speciesArea coef area 1 = coef * area := by
+  simp [speciesArea]
+
+/-- A larger area never holds fewer species on the curve, at the
+same constant and exponent: the curve is monotone in area. -/
+theorem speciesArea_mono_area (coef area₁ area₂ exponent : Nat)
+    (h : area₁ ≤ area₂) :
+    speciesArea coef area₁ exponent ≤ speciesArea coef area₂ exponent := by
+  unfold speciesArea
+  exact Nat.mul_le_mul_left coef (Nat.pow_le_pow_left h exponent)
+
+/-- With a positive constant, a positive area and any exponent, the
+curve gives a positive species count. -/
+theorem speciesArea_pos (coef area exponent : Nat)
+    (hc : 0 < coef) (ha : 0 < area) :
+    0 < speciesArea coef area exponent := by
+  unfold speciesArea
+  exact Nat.mul_pos hc (Nat.pow_pos ha)
+
+/-- Concrete case: constant 2, area 10 and exponent 2 give 200
+species on the curve. -/
+theorem speciesArea_example : speciesArea 2 10 2 = 200 := rfl
+
+/-- Concrete case: constant 3, area 4 and exponent 2 give 48
+species on the curve. -/
+theorem speciesArea_example_two : speciesArea 3 4 2 = 48 := rfl
+
+/-! ## Problem 26: Sampling effort and completeness
+
+Textbook rule: sampling finds more species as effort grows, up to
+the species pool that is really there. Each survey adds the new
+species it finds to the running total, capped at the pool. Sampling
+completeness is the share of the pool found so far, in percent: it
+is zero before any species are found, 100 exactly when the whole
+pool has been found, and it never passes 100.
+-/
+
+/-- Species found after one more survey: the running total `found`
+plus the `newFound` species this survey adds, capped at the pool
+`pool` of species that are really there. -/
+def foundAfterSurvey (pool found newFound : Nat) : Nat :=
+  min pool (found + newFound)
+
+/-- Sampling never finds more species than the pool holds. -/
+theorem foundAfterSurvey_le_pool (pool found newFound : Nat) :
+    foundAfterSurvey pool found newFound ≤ pool :=
+  Nat.min_le_left _ _
+
+/-- A survey never lowers the running total, provided the total
+started at or below the pool. -/
+theorem foundAfterSurvey_ge_found (pool found newFound : Nat)
+    (h : found ≤ pool) : found ≤ foundAfterSurvey pool found newFound := by
+  unfold foundAfterSurvey
+  omega
+
+/-- If a survey finds every species still missing, the running
+total reaches the whole pool: sampling is complete. -/
+theorem foundAfterSurvey_full (pool found newFound : Nat)
+    (h : pool ≤ found + newFound) :
+    foundAfterSurvey pool found newFound = pool := by
+  unfold foundAfterSurvey
+  omega
+
+/-- A survey that finds nothing new leaves the total unchanged. -/
+theorem foundAfterSurvey_no_new (pool found : Nat) (h : found ≤ pool) :
+    foundAfterSurvey pool found 0 = found := by
+  unfold foundAfterSurvey
+  omega
+
+/-- Sampling completeness in percent: the species `found` out of
+the pool `pool`, as a percent, capped at 100. -/
+def completenessPercent (found pool : Nat) : Nat :=
+  min 100 (found * 100 / pool)
+
+/-- Completeness never passes 100 percent. -/
+theorem completenessPercent_le (found pool : Nat) :
+    completenessPercent found pool ≤ 100 :=
+  Nat.min_le_left _ _
+
+/-- Before any species are found, completeness is zero. -/
+theorem completenessPercent_zero_found (pool : Nat) :
+    completenessPercent 0 pool = 0 := by
+  simp [completenessPercent]
+
+/-- When the whole pool has been found, completeness is exactly
+100 percent. -/
+theorem completenessPercent_complete (pool : Nat) (h : 0 < pool) :
+    completenessPercent pool pool = 100 := by
+  unfold completenessPercent
+  rw [Nat.mul_comm pool 100, Nat.mul_div_cancel 100 h]
+  exact Nat.min_self 100
+
+/-- Concrete case: one survey finds 12 of a pool of 50, then a
+second finds 20 more, giving 32 found in total. -/
+theorem foundAfterSurvey_example : foundAfterSurvey 50 12 20 = 32 := rfl
+
+/-- Concrete case: surveys are capped at the pool, 12 found plus
+50 new in a pool of 50 gives the full 50, not 62. -/
+theorem foundAfterSurvey_example_cap : foundAfterSurvey 50 12 50 = 50 := rfl
+
+/-- Concrete case: 45 species found out of a pool of 50 is a
+completeness of 90 percent. -/
+theorem completenessPercent_example : completenessPercent 45 50 = 90 := rfl
+
+/-- Concrete case: 30 species found out of a pool of 40 is a
+completeness of 75 percent. -/
+theorem completenessPercent_example_two :
+    completenessPercent 30 40 = 75 := rfl
+
+/-! ## Problem 27: Endemism share
+
+Textbook rule: some species in a region are endemic, found nowhere
+else, and the rest are shared with other regions. The endemism
+share is the endemic species as a percent of all species in the
+region: it is zero when no species is endemic, 100 exactly when
+every species is endemic, and it never passes 100. The endemic and
+the shared counts together recover the regional total.
+-/
+
+/-- Species in a region that are not endemic: the regional total
+minus the endemic species, which are shared with other regions. -/
+def nonEndemic (total endemic : Nat) : Nat :=
+  total - endemic
+
+/-- The endemic species plus the shared species recover the
+regional total exactly, when the endemic count fits in the total. -/
+theorem endemic_add_nonEndemic (total endemic : Nat)
+    (h : endemic ≤ total) :
+    endemic + nonEndemic total endemic = total := by
+  unfold nonEndemic
+  omega
+
+/-- The shared species never pass the regional total. -/
+theorem nonEndemic_le (total endemic : Nat) :
+    nonEndemic total endemic ≤ total := by
+  unfold nonEndemic
+  exact Nat.sub_le _ _
+
+/-- Endemism share in percent: the `endemic` species out of the
+regional `total`, as a percent, capped at 100. -/
+def endemicPercent (endemic total : Nat) : Nat :=
+  min 100 (endemic * 100 / total)
+
+/-- The endemism share never passes 100 percent. -/
+theorem endemicPercent_le (endemic total : Nat) :
+    endemicPercent endemic total ≤ 100 :=
+  Nat.min_le_left _ _
+
+/-- With no endemic species, the endemism share is zero. -/
+theorem endemicPercent_zero_endemic (total : Nat) :
+    endemicPercent 0 total = 0 := by
+  simp [endemicPercent]
+
+/-- When every species in the region is endemic, the endemism
+share is exactly 100 percent. -/
+theorem endemicPercent_all_endemic (total : Nat) (h : 0 < total) :
+    endemicPercent total total = 100 := by
+  unfold endemicPercent
+  rw [Nat.mul_comm total 100, Nat.mul_div_cancel 100 h]
+  exact Nat.min_self 100
+
+/-- Concrete case: a region of 40 species with 12 endemic has 28
+shared species. -/
+theorem nonEndemic_example : nonEndemic 40 12 = 28 := rfl
+
+/-- Concrete case: 12 endemic species out of a regional total of
+40 is an endemism share of 30 percent. -/
+theorem endemicPercent_example : endemicPercent 12 40 = 30 := rfl
+
+/-- Concrete case: 25 endemic species out of a regional total of
+50 is an endemism share of 50 percent. -/
+theorem endemicPercent_example_two : endemicPercent 25 50 = 50 := rfl
+
+/-! ## Problem 28: Evenness from shares
+
+Textbook rule: evenness measures how evenly individuals are spread
+across species, separate from how many species there are. Pielou's
+evenness is the Shannon index divided by its largest possible
+value for the species present, the log of the richness. It is 100
+percent when the individuals are spread perfectly evenly, it falls
+as one species comes to dominate, and a single species has no
+spread at all, so its evenness here is zero. The percent below is
+capped at 100, which the whole number logs can otherwise pass by a
+little on uneven counts.
+-/
+
+/-- The largest scaled Shannon index a sample could have: its
+total times the log of its richness, the spread being perfectly
+even. -/
+def maxShannonScaled (counts : List Nat) : Nat :=
+  counts.sum * log2Floor (richness counts)
+
+/-- Evenness in percent: the scaled Shannon index as a percent of
+its largest possible value for the species present, capped at
+100 percent. -/
+def evennessPercent (counts : List Nat) : Nat :=
+  min 100 (shannonScaled counts * 100 / maxShannonScaled counts)
+
+/-- Evenness never passes 100 percent. -/
+theorem evennessPercent_le (counts : List Nat) :
+    evennessPercent counts ≤ 100 :=
+  Nat.min_le_left _ _
+
+/-- No species means an evenness of zero. -/
+theorem evennessPercent_nil : evennessPercent [] = 0 := rfl
+
+/-- One species alone has an evenness of zero: there is no spread
+across species to measure. -/
+theorem evennessPercent_singleton (n : Nat) :
+    evennessPercent [n] = 0 := by
+  simp [evennessPercent, shannonScaled_singleton]
+
+/-- Concrete case: two species of 10 individuals each are spread
+perfectly evenly, so the evenness is 100 percent. -/
+theorem evennessPercent_example : evennessPercent [10, 10] = 100 := rfl
+
+/-- Concrete case: four species of 5 individuals each are spread
+perfectly evenly, so the evenness is 100 percent. -/
+theorem evennessPercent_example_four :
+    evennessPercent [5, 5, 5, 5] = 100 := rfl
+
+/-- Concrete case: 90 individuals of one species and 10 of another
+is an uneven spread, and the evenness is only 30 percent. -/
+theorem evennessPercent_example_uneven :
+    evennessPercent [90, 10] = 30 := rfl
 
 end Ecology.Core
