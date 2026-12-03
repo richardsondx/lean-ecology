@@ -41,6 +41,10 @@ problems on the coverage bench, in the order the coverage map lists them:
 * Problem 34, local adaptation gradient.
 * Problem 35, phenology shift with warming.
 * Problem 36, giving-up density in foraging.
+* Problem 37, extinction risk from range size.
+* Problem 38, minimum viable population.
+* Problem 39, invasive spread speed.
+* Problem 40, reserve design, one large or several small.
 
 This file uses Lean core only. Every proof in this file is complete.
 -/
@@ -2364,5 +2368,277 @@ theorem harvestedAmount_example :
 10, is left untouched and the forager takes nothing. -/
 theorem harvestedAmount_example_poor :
     harvestedAmount 8 5 3 2 = 0 := rfl
+
+/-! ## Problem 37: Extinction risk from range size
+
+Textbook rule: a species with a small geographic range is at higher
+extinction risk than a species with a large range. A local disaster,
+a disease or a habitat loss can reach the whole population at once
+when the range is small, while a wide range leaves refuges. The risk
+recorded here is the shortfall of the range below a safe range size:
+the further the range falls below the safe size, the higher the
+risk, a range at or above the safe size has no shortfall at all,
+and a larger range never has a larger shortfall.
+-/
+
+/-- Extinction risk from range size: the shortfall of the species
+range `range` below the safe range size `safeRange`, in the same
+area units. A bigger shortfall means a higher risk. -/
+def extinctionRisk (safeRange range : Nat) : Nat :=
+  safeRange - range
+
+/-- The risk never passes the safe range size itself. -/
+theorem extinctionRisk_le (safeRange range : Nat) :
+    extinctionRisk safeRange range ≤ safeRange :=
+  Nat.sub_le _ _
+
+/-- When the range is at or below the safe size, the risk plus the
+range recover the safe size exactly: the range splits into the part
+present and the shortfall that puts the species at risk. -/
+theorem extinctionRisk_add_range (safeRange range : Nat)
+    (h : range ≤ safeRange) :
+    extinctionRisk safeRange range + range = safeRange := by
+  unfold extinctionRisk
+  exact Nat.sub_add_cancel h
+
+/-- A range at or above the safe size has no extinction risk from
+range size: the shortfall is zero. -/
+theorem extinctionRisk_zero_of_ge (safeRange range : Nat)
+    (h : safeRange ≤ range) : extinctionRisk safeRange range = 0 := by
+  unfold extinctionRisk
+  omega
+
+/-- The risk is positive exactly when the range is below the safe
+size: that comparison is the whole risk test. -/
+theorem extinctionRisk_pos_iff (safeRange range : Nat) :
+    0 < extinctionRisk safeRange range ↔ range < safeRange := by
+  unfold extinctionRisk
+  omega
+
+/-- A larger range never has a larger risk: risk falls, or stays,
+as the range grows. -/
+theorem extinctionRisk_mono_range (safeRange range₁ range₂ : Nat)
+    (h : range₁ ≤ range₂) :
+    extinctionRisk safeRange range₂ ≤ extinctionRisk safeRange range₁ := by
+  unfold extinctionRisk
+  omega
+
+/-- Concrete case: a safe range of 100 and a range of 30 give a
+risk shortfall of 70. -/
+theorem extinctionRisk_example : extinctionRisk 100 30 = 70 := rfl
+
+/-- Concrete case: a safe range of 100 and a range of 120 give no
+risk shortfall at all. -/
+theorem extinctionRisk_example_safe : extinctionRisk 100 120 = 0 := rfl
+
+/-! ## Problem 38: Minimum viable population
+
+Textbook rule: a population below its minimum viable population
+size cannot be expected to persist: random deaths, inbreeding and
+bad years can wipe it out even in good habitat. A population at or
+above that minimum is viable on size alone, and the further it sits
+below the minimum, the larger the deficit that recovery must close.
+The deficit recorded here is the minimum minus the population,
+capped at zero once the population reaches the minimum.
+-/
+
+/-- The minimum viable population deficit: how far the population
+`pop` falls below the minimum viable size `threshold`, in whole
+individuals. Zero means the population is viable on size alone. -/
+def mvpDeficit (threshold pop : Nat) : Nat :=
+  threshold - pop
+
+/-- The deficit never passes the minimum viable size itself. -/
+theorem mvpDeficit_le (threshold pop : Nat) :
+    mvpDeficit threshold pop ≤ threshold :=
+  Nat.sub_le _ _
+
+/-- When the population is at or below the minimum, the deficit
+plus the population recover the minimum exactly: recovery must add
+exactly the deficit to reach viability. -/
+theorem mvpDeficit_add_pop (threshold pop : Nat) (h : pop ≤ threshold) :
+    mvpDeficit threshold pop + pop = threshold := by
+  unfold mvpDeficit
+  exact Nat.sub_add_cancel h
+
+/-- The deficit is zero exactly when the population reaches the
+minimum viable size: that comparison is the viability test. -/
+theorem mvpDeficit_eq_zero_iff (threshold pop : Nat) :
+    mvpDeficit threshold pop = 0 ↔ threshold ≤ pop := by
+  unfold mvpDeficit
+  omega
+
+/-- The deficit is positive exactly when the population is below
+the minimum viable size. -/
+theorem mvpDeficit_pos_iff (threshold pop : Nat) :
+    0 < mvpDeficit threshold pop ↔ pop < threshold := by
+  unfold mvpDeficit
+  omega
+
+/-- A larger population never has a larger deficit: the deficit
+falls, or stays, as the population grows toward the minimum. -/
+theorem mvpDeficit_mono_pop (threshold pop₁ pop₂ : Nat)
+    (h : pop₁ ≤ pop₂) :
+    mvpDeficit threshold pop₂ ≤ mvpDeficit threshold pop₁ := by
+  unfold mvpDeficit
+  omega
+
+/-- Concrete case: a minimum of 50 and a population of 30 leave a
+deficit of 20 individuals to close. -/
+theorem mvpDeficit_example : mvpDeficit 50 30 = 20 := rfl
+
+/-- Concrete case: a minimum of 50 and a population of 80 leave no
+deficit: the population is viable on size alone. -/
+theorem mvpDeficit_example_viable : mvpDeficit 50 80 = 0 := rfl
+
+/-! ## Problem 39: Invasive spread speed
+
+Textbook rule: an invasive species spreads outward from where it
+was introduced. In each period the front of the spread advances by
+the spread speed, the distance covered in one period, so after a
+number of periods the front sits at the starting point plus the
+speed times the number of periods. A faster invader reaches
+further in the same time, more periods always move the front
+further or leave it where it was, and a speed of zero means the
+invasion does not spread at all.
+-/
+
+/-- Position of the spread front of an invasion: the starting
+position `start` plus the spread `speed` per period times the
+number of `periods` elapsed, in the same distance units. -/
+def spreadFront (start speed periods : Nat) : Nat :=
+  start + speed * periods
+
+/-- No periods elapsed leaves the front at the starting position:
+the invasion has not spread yet. -/
+theorem spreadFront_zero_periods (start speed : Nat) :
+    spreadFront start speed 0 = start := by
+  simp [spreadFront]
+
+/-- The front never moves behind the starting position. -/
+theorem spreadFront_ge_start (start speed periods : Nat) :
+    start ≤ spreadFront start speed periods := by
+  unfold spreadFront
+  exact Nat.le_add_right _ _
+
+/-- Each extra period advances the front by exactly the spread
+speed: the front moves at a constant speed. -/
+theorem spreadFront_step (start speed periods : Nat) :
+    spreadFront start speed (periods + 1) =
+      spreadFront start speed periods + speed := by
+  unfold spreadFront
+  rw [Nat.mul_succ]
+  omega
+
+/-- A faster invader never has a front behind a slower one after
+the same number of periods: the front is monotone in the speed. -/
+theorem spreadFront_mono_speed (start speed₁ speed₂ periods : Nat)
+    (h : speed₁ ≤ speed₂) :
+    spreadFront start speed₁ periods ≤
+      spreadFront start speed₂ periods := by
+  unfold spreadFront
+  have h1 : speed₁ * periods ≤ speed₂ * periods :=
+    Nat.mul_le_mul_right periods h
+  omega
+
+/-- More periods never move the front back: the front is monotone
+in the number of periods elapsed. -/
+theorem spreadFront_mono_periods (start speed periods₁ periods₂ : Nat)
+    (h : periods₁ ≤ periods₂) :
+    spreadFront start speed periods₁ ≤
+      spreadFront start speed periods₂ := by
+  unfold spreadFront
+  have h1 : speed * periods₁ ≤ speed * periods₂ :=
+    Nat.mul_le_mul_left speed h
+  omega
+
+/-- An invader with spread speed zero never spreads: its front
+stays at the starting position however long it is left. -/
+theorem spreadFront_zero_speed (start periods : Nat) :
+    spreadFront start 0 periods = start := by
+  simp [spreadFront]
+
+/-- Concrete case: an invasion starting at 10, spreading 5 units
+per period, has its front at 30 after 4 periods. -/
+theorem spreadFront_example : spreadFront 10 5 4 = 30 := rfl
+
+/-- Concrete case: an invasion starting at 0, spreading 3 units
+per period, has its front at 30 after 10 periods. -/
+theorem spreadFront_example_two : spreadFront 0 3 10 = 30 := rfl
+
+/-! ## Problem 40: Reserve design, one large or several small
+
+Textbook rule: given the same total area to protect, one large
+reserve keeps more usable habitat than several small reserves.
+Every separate reserve loses habitat along its edges, where the
+outside world presses in, so splitting the same total area into
+more reserves repeats that edge loss more times and leaves less
+effective habitat. With a single reserve the two designs agree,
+and more fragments never leave more effective habitat.
+-/
+
+/-- Effective habitat in one large reserve: the total protected
+area `total` minus one lot of edge loss `edgeLoss`. -/
+def reserveEffectiveLarge (total edgeLoss : Nat) : Nat :=
+  total - edgeLoss
+
+/-- Effective habitat in several small reserves with the same
+total area: the total area minus one lot of edge loss for each
+of the `count` separate reserves. -/
+def reserveEffectiveSmall (total count edgeLoss : Nat) : Nat :=
+  total - count * edgeLoss
+
+/-- One large reserve never keeps more than the total area. -/
+theorem reserveEffectiveLarge_le (total edgeLoss : Nat) :
+    reserveEffectiveLarge total edgeLoss ≤ total :=
+  Nat.sub_le _ _
+
+/-- Several small reserves never keep more than the total area. -/
+theorem reserveEffectiveSmall_le (total count edgeLoss : Nat) :
+    reserveEffectiveSmall total count edgeLoss ≤ total :=
+  Nat.sub_le _ _
+
+/-- With a single small reserve, the two designs agree exactly:
+one reserve of the total area is the large design. -/
+theorem reserveEffectiveSmall_one (total edgeLoss : Nat) :
+    reserveEffectiveSmall total 1 edgeLoss =
+      reserveEffectiveLarge total edgeLoss := by
+  simp [reserveEffectiveSmall, reserveEffectiveLarge]
+
+/-- One large reserve keeps at least as much effective habitat as
+several small reserves of the same total area, whenever there is
+at least one small reserve: the large design wins on edge loss. -/
+theorem reserveEffectiveSmall_le_large (total count edgeLoss : Nat)
+    (h : 1 ≤ count) :
+    reserveEffectiveSmall total count edgeLoss ≤
+      reserveEffectiveLarge total edgeLoss := by
+  have h1 : edgeLoss ≤ count * edgeLoss := by
+    calc edgeLoss = 1 * edgeLoss := (Nat.one_mul edgeLoss).symm
+    _ ≤ count * edgeLoss := Nat.mul_le_mul_right edgeLoss h
+  unfold reserveEffectiveSmall reserveEffectiveLarge
+  omega
+
+/-- Splitting the same total area into more reserves never leaves
+more effective habitat: effective habitat falls, or stays, as the
+fragment count grows. -/
+theorem reserveEffectiveSmall_mono_count (total count₁ count₂
+    edgeLoss : Nat) (h : count₁ ≤ count₂) :
+    reserveEffectiveSmall total count₂ edgeLoss ≤
+      reserveEffectiveSmall total count₁ edgeLoss := by
+  have h1 : count₁ * edgeLoss ≤ count₂ * edgeLoss :=
+    Nat.mul_le_mul_right edgeLoss h
+  unfold reserveEffectiveSmall
+  omega
+
+/-- Concrete case: one large reserve of 100 units with an edge
+loss of 10 keeps 90 units of effective habitat. -/
+theorem reserveEffectiveLarge_example :
+    reserveEffectiveLarge 100 10 = 90 := rfl
+
+/-- Concrete case: the same 100 units split into 4 small reserves,
+each losing 10 units to its edges, keep only 60 units, less than
+the 90 units the one large reserve keeps. -/
+theorem reserveEffectiveSmall_example :
+    reserveEffectiveSmall 100 4 10 = 60 := rfl
 
 end Ecology.Core

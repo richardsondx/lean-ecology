@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-ecology.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 36. Other Lean work covers 2. Neither covers (the gap) 12. Total 50.
+Counts: Science in Lean covers 40. Other Lean work covers 2. Neither covers (the gap) 8. Total 50.
 
 ## Populations (8)
 
@@ -70,10 +70,10 @@ Counts: Science in Lean covers 36. Other Lean work covers 2. Neither covers (the
 
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
-| 37 | Extinction risk from range size | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 38 | Minimum viable population | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 39 | Invasive spread speed | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 40 | Reserve design, one large or several small | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 37 | Extinction risk from range size | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-03, extinctionRisk, extinctionRisk_le, extinctionRisk_add_range, extinctionRisk_zero_of_ge, extinctionRisk_pos_iff, extinctionRisk_mono_range, extinctionRisk_example, extinctionRisk_example_safe |
+| 38 | Minimum viable population | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-03, mvpDeficit, mvpDeficit_le, mvpDeficit_add_pop, mvpDeficit_eq_zero_iff, mvpDeficit_pos_iff, mvpDeficit_mono_pop, mvpDeficit_example, mvpDeficit_example_viable |
+| 39 | Invasive spread speed | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-03, spreadFront, spreadFront_zero_periods, spreadFront_ge_start, spreadFront_step, spreadFront_mono_speed, spreadFront_mono_periods, spreadFront_zero_speed, spreadFront_example, spreadFront_example_two |
+| 40 | Reserve design, one large or several small | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-03, reserveEffectiveLarge, reserveEffectiveSmall, reserveEffectiveLarge_le, reserveEffectiveSmall_le, reserveEffectiveSmall_one, reserveEffectiveSmall_le_large, reserveEffectiveSmall_mono_count, reserveEffectiveLarge_example, reserveEffectiveSmall_example |
 | 41 | Galton-Watson branching process | Other Lean work covers | Lean 4 and Mathlib formalisations registered in the Palomar registry, branching processes and the infection tree under an SIR epidemic model, checked 2 Dec 2026 |
 | 42 | Infection tree height in epidemics | Other Lean work covers | Lean 4 and Mathlib formalisations registered in the Palomar registry, branching processes and the infection tree under an SIR epidemic model, checked 2 Dec 2026 |
 | 43 | Wildlife disease spillover path | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
