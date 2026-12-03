@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-ecology.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 44. Other Lean work covers 2. Neither covers (the gap) 4. Total 50.
+Counts: Science in Lean covers 48. Other Lean work covers 2. Neither covers (the gap) 0. Total 50.
 
 ## Populations (8)
 
@@ -85,10 +85,10 @@ Counts: Science in Lean covers 44. Other Lean work covers 2. Neither covers (the
 |---|---|---|---|
 | 45 | Species range shift poleward | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-03-wave3, rangeCentre, rangeCentre_le_pole, rangeCentre_ge_start, rangeCentre_zero_decades, rangeCentre_zero_shift, rangeCentre_mono_decades, rangeCentre_mono_shift, rangeCentre_example, rangeCentre_example_pole |
 | 46 | Ocean species depth shift | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-03-wave3, speciesDepth, speciesDepth_le_limit, speciesDepth_ge_start, speciesDepth_zero_decades, speciesDepth_zero_shift, speciesDepth_mono_decades, speciesDepth_mono_shift, speciesDepth_example, speciesDepth_example_limit |
-| 47 | Fire regime change | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 48 | Harvest quota from growth | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 49 | Rewilding trophic cascade | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 50 | Carbon stored in restored habitat | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 47 | Fire regime change | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-03-wave5, fireFrequency, fireFrequency_ge_base, fireFrequency_zero_decades, fireFrequency_zero_extra, fireFrequency_mono_decades, fireFrequency_mono_extra, fireBurnedArea, fireBurnedArea_le_total, fireUnburnedArea, fireUnburnedArea_add_burned, fireBurnedArea_zero_fires, fireBurnedArea_full, fireFrequency_example, fireBurnedArea_example, fireBurnedArea_example_cap |
+| 48 | Harvest quota from growth | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-03-wave5, harvestQuota, harvestQuota_le_growth, harvestQuota_le_requested, harvestQuota_eq_of_le, harvestQuota_zero_growth, stockAfterHarvest, stockAfterHarvest_add_quota, stockAfterHarvest_ge_stock, stockAfterHarvest_le, stockAfterHarvest_no_request, harvestQuota_example, harvestQuota_example_cap, stockAfterHarvest_example |
+| 49 | Rewilding trophic cascade | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-03-wave5, cascadeHerbivoreLoss, cascadeHerbivoreLoss_le, herbivoresAfterRewilding, herbivoresAfterRewilding_add_loss, herbivoresAfterRewilding_le, herbivoresAfterRewilding_no_predators, plantsAfterRewilding, plantsAfterRewilding_le_capacity, plantsAfterRewilding_ge_plants, plantsAfterRewilding_no_loss, herbivoresAfterRewilding_example, plantsAfterRewilding_example, plantsAfterRewilding_example_cap |
+| 50 | Carbon stored in restored habitat | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-03-wave5, carbonStored, carbonStored_le_capacity, carbonStored_zero_area, carbonStored_zero_years, carbonStored_mono_years, carbonStored_mono_area, carbonStored_full, carbonStored_example, carbonStored_example_cap |
 
 ## Counting rule
 

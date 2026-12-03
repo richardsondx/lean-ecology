@@ -22,9 +22,9 @@ Ecology in Lean libraries: 1. This repo is the first library for this field in t
 
 The chart sorts the 50 bench problems for ecology, in 7 subfields. Each problem sits in exactly one set.
 
-- Ecology in Lean covers: 44 problems.
+- Ecology in Lean covers: 48 problems.
 - Other Lean work covers: 2 problems.
-- Neither covers (the gap): 4 problems.
+- Neither covers (the gap): 0 problems.
 
 Who the other work is: Lean 4 and Mathlib formalisations in the Palomar registry, for both problems, the Galton-Watson branching process and the infection tree height.
 
