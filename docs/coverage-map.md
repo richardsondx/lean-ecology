@@ -3,7 +3,7 @@
 Date: 2 Dec 2026.
 Repo: richardsondx/lean-ecology.
 Bench: 50 problems, 7 subfields, each problem in exactly one subfield and exactly one set.
-Counts: Science in Lean covers 16. Other Lean work covers 2. Neither covers (the gap) 32. Total 50.
+Counts: Science in Lean covers 20. Other Lean work covers 2. Neither covers (the gap) 28. Total 50.
 
 ## Populations (8)
 
@@ -35,10 +35,10 @@ Counts: Science in Lean covers 16. Other Lean work covers 2. Neither covers (the
 | # | Problem | Status | Source or rule |
 |---|---|---|---|
 | 16 | Trophic level energy share | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave4, trophicNext, trophicNext_le, trophicNext_lt, trophicLoss, trophicNext_add_loss, trophicLevel, trophicLevel_zero, trophicLevel_le, trophicNext_example, trophicLevel_example |
-| 17 | Food chain length limit | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 18 | Nutrient cycle residence time | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 19 | Primary production from light | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
-| 20 | Decomposition rate factors | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
+| 17 | Food chain length limit | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave5, chainEnergy, chainEnergy_zero, chainEnergy_le, chainEnergy_one_eq_zero_of_lt, chainEnergy_three_eq_zero_of_lt, chainEnergy_example, chainEnergy_example_three, chainEnergy_example_limit |
+| 18 | Nutrient cycle residence time | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave5, residenceTime, residenceTime_mul_outflow_le, residenceTime_mul_outflow, residenceTime_zero_stock, residenceTime_le_stock, residenceTime_example, residenceTime_example_two |
+| 19 | Primary production from light | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave5, primaryProduction, primaryProduction_zero_light, primaryProduction_zero_rate, primaryProduction_mono_light, primaryProduction_double_light, primaryProduction_pos, primaryProduction_example, primaryProduction_example_two |
+| 20 | Decomposition rate factors | Science in Lean covers | richardsondx/lean-ecology, Core.lean file on branch steward/coverage-2026-12-02-wave5, decompLoss, decompLoss_le, litterAfterDecomp, litterAfterDecomp_add_loss, litterAfterDecomp_le, litterAfterDecomp_zero_temp, litterAfterDecomp_zero_moisture, litterAfterDecomp_heavy, litterAfterDecomp_example, litterAfterDecomp_example_heavy |
 | 21 | Ecosystem respiration balance | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 | 22 | Top-down and bottom-up control | Neither covers (the gap) | No Lean library start found for this problem in the searches of 2 Dec 2026. |
 
