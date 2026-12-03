@@ -45,6 +45,10 @@ problems on the coverage bench, in the order the coverage map lists them:
 * Problem 38, minimum viable population.
 * Problem 39, invasive spread speed.
 * Problem 40, reserve design, one large or several small.
+* Problem 43, wildlife disease spillover path.
+* Problem 44, restoration success measure.
+* Problem 45, species range shift poleward.
+* Problem 46, ocean species depth shift.
 
 This file uses Lean core only. Every proof in this file is complete.
 -/
@@ -2640,5 +2644,345 @@ each losing 10 units to its edges, keep only 60 units, less than
 the 90 units the one large reserve keeps. -/
 theorem reserveEffectiveSmall_example :
     reserveEffectiveSmall 100 4 10 = 60 := rfl
+
+/-! ## Problem 43: Wildlife disease spillover path
+
+Textbook rule: a wildlife disease reaches people along a spillover
+path. Infected wildlife pass the disease to livestock or another
+bridge host, and cases in the bridge host then pass it on to people.
+Each step of the path is limited by the hosts present at that step,
+no infected wildlife means no spillover at all, and more infected
+wildlife never means fewer human cases at the end of the path.
+-/
+
+/-- Bridge host cases from wildlife: `wildInfected` infected wildlife
+each account for `perWild` bridge host cases, capped at the bridge
+host population `livestockPop` present. -/
+def wildlifeToLivestock (wildInfected perWild livestockPop : Nat) : Nat :=
+  min livestockPop (wildInfected * perWild)
+
+/-- Bridge host cases never pass the bridge host population. -/
+theorem wildlifeToLivestock_le (wildInfected perWild livestockPop : Nat) :
+    wildlifeToLivestock wildInfected perWild livestockPop ≤ livestockPop :=
+  Nat.min_le_left _ _
+
+/-- Human cases from bridge host cases: `livestockCases` bridge cases
+each account for `perCase` human cases, capped at the human
+population `humanPop` exposed. -/
+def livestockToHuman (livestockCases perCase humanPop : Nat) : Nat :=
+  min humanPop (livestockCases * perCase)
+
+/-- Human cases never pass the exposed human population. -/
+theorem livestockToHuman_le (livestockCases perCase humanPop : Nat) :
+    livestockToHuman livestockCases perCase humanPop ≤ humanPop :=
+  Nat.min_le_left _ _
+
+/-- Human cases at the end of the full spillover path: wildlife to
+bridge host, then bridge host to people. -/
+def spilloverPathCases (wildInfected perWild livestockPop perCase
+    humanPop : Nat) : Nat :=
+  livestockToHuman (wildlifeToLivestock wildInfected perWild livestockPop)
+    perCase humanPop
+
+/-- Human cases at the end of the path never pass the exposed human
+population: the last step of the path caps the total. -/
+theorem spilloverPathCases_le (wildInfected perWild livestockPop perCase
+    humanPop : Nat) :
+    spilloverPathCases wildInfected perWild livestockPop perCase
+      humanPop ≤ humanPop :=
+  livestockToHuman_le _ _ _
+
+/-- With no infected wildlife there is no spillover: the path starts
+empty, so it ends empty. -/
+theorem spilloverPathCases_zero_wild (perWild livestockPop perCase
+    humanPop : Nat) :
+    spilloverPathCases 0 perWild livestockPop perCase humanPop = 0 := by
+  simp [spilloverPathCases, wildlifeToLivestock, livestockToHuman]
+
+/-- With a bridge step that passes nothing on, there is no spillover,
+however much infected wildlife there is. -/
+theorem spilloverPathCases_zero_bridge (wildInfected livestockPop perCase
+    humanPop : Nat) :
+    spilloverPathCases wildInfected 0 livestockPop perCase humanPop = 0 := by
+  simp [spilloverPathCases, wildlifeToLivestock, livestockToHuman]
+
+/-- More infected wildlife never means fewer human cases at the end
+of the path: the path total is monotone in the wildlife cases. -/
+theorem spilloverPathCases_mono_wild (wild₁ wild₂ perWild livestockPop
+    perCase humanPop : Nat) (h : wild₁ ≤ wild₂) :
+    spilloverPathCases wild₁ perWild livestockPop perCase humanPop ≤
+      spilloverPathCases wild₂ perWild livestockPop perCase humanPop := by
+  have h1 : wild₁ * perWild ≤ wild₂ * perWild :=
+    Nat.mul_le_mul_right perWild h
+  have h2 : wildlifeToLivestock wild₁ perWild livestockPop ≤
+      wildlifeToLivestock wild₂ perWild livestockPop := by
+    unfold wildlifeToLivestock
+    omega
+  have h3 : wildlifeToLivestock wild₁ perWild livestockPop * perCase ≤
+      wildlifeToLivestock wild₂ perWild livestockPop * perCase :=
+    Nat.mul_le_mul_right perCase h2
+  unfold spilloverPathCases livestockToHuman
+  omega
+
+/-- Concrete case: 10 infected wildlife at 2 bridge cases each give
+20 bridge cases, and at 1 human case each give 20 human cases. -/
+theorem spilloverPathCases_example :
+    spilloverPathCases 10 2 100 1 50 = 20 := rfl
+
+/-- Concrete case: the path is capped at the last step, 10 infected
+wildlife at 5 bridge cases each fill the 30 bridge hosts, and at 2
+human cases each would give 60, capped at the 40 people exposed. -/
+theorem spilloverPathCases_example_cap :
+    spilloverPathCases 10 5 30 2 40 = 40 := rfl
+
+/-! ## Problem 44: Restoration success measure
+
+Textbook rule: a restoration project is measured against the target
+it set, such as a target area of habitat restored. The restored
+amount that counts is capped at the target, the shortfall is the
+target minus what counts, and the project has succeeded exactly
+when there is no shortfall left. The success percent is the counted
+restored amount as a share of the target, so a project that reaches
+its target scores the full hundred percent.
+-/
+
+/-- Restored amount that counts toward the target: the `restored`
+amount capped at the `target`, since restoring past the target adds
+nothing to the measure. -/
+def restoredEffective (target restored : Nat) : Nat :=
+  min target restored
+
+/-- The counted restored amount never passes the target. -/
+theorem restoredEffective_le_target (target restored : Nat) :
+    restoredEffective target restored ≤ target :=
+  Nat.min_le_left _ _
+
+/-- The counted restored amount never passes what was restored. -/
+theorem restoredEffective_le_restored (target restored : Nat) :
+    restoredEffective target restored ≤ restored :=
+  Nat.min_le_right _ _
+
+/-- The restoration shortfall: how much of the target is still
+missing after the restored amount has been counted. -/
+def restorationDeficit (target restored : Nat) : Nat :=
+  target - restoredEffective target restored
+
+/-- The counted restored amount plus the shortfall recover the
+target exactly: the measure only splits the target between what is
+restored and what is still missing. -/
+theorem restoredEffective_add_deficit (target restored : Nat) :
+    restoredEffective target restored +
+      restorationDeficit target restored = target := by
+  have h1 : restoredEffective target restored ≤ target :=
+    restoredEffective_le_target target restored
+  unfold restorationDeficit
+  omega
+
+/-- The shortfall is zero exactly when the restored amount reaches
+the target: that equality is the success test. -/
+theorem restorationDeficit_eq_zero_iff (target restored : Nat) :
+    restorationDeficit target restored = 0 ↔ target ≤ restored := by
+  unfold restorationDeficit restoredEffective
+  omega
+
+/-- The shortfall is positive exactly when the restored amount is
+still below the target. -/
+theorem restorationDeficit_pos_iff (target restored : Nat) :
+    0 < restorationDeficit target restored ↔ restored < target := by
+  unfold restorationDeficit restoredEffective
+  omega
+
+/-- Restoring more never lowers the counted amount: the measure is
+monotone in the restored amount. -/
+theorem restoredEffective_mono_restored (target restored₁ restored₂ : Nat)
+    (h : restored₁ ≤ restored₂) :
+    restoredEffective target restored₁ ≤
+      restoredEffective target restored₂ := by
+  unfold restoredEffective
+  omega
+
+/-- Restoration success percent: the counted restored amount as a
+percent share of the target. -/
+def restorationPercent (target restored : Nat) : Nat :=
+  restoredEffective target restored * 100 / target
+
+/-- A project that restores nothing scores zero percent. -/
+theorem restorationPercent_zero (target : Nat) :
+    restorationPercent target 0 = 0 := by
+  simp [restorationPercent, restoredEffective]
+
+/-- A project that reaches its target scores the full hundred
+percent: reaching the target is full success. -/
+theorem restorationPercent_full (target restored : Nat)
+    (h : target ≤ restored) (h0 : 0 < target) :
+    restorationPercent target restored = 100 := by
+  have h1 : restoredEffective target restored = target := by
+    unfold restoredEffective
+    omega
+  unfold restorationPercent
+  rw [h1]
+  exact Nat.mul_div_cancel_left 100 h0
+
+/-- Concrete case: restoring 80 of a target of 100 leaves a
+shortfall of 20. -/
+theorem restorationDeficit_example : restorationDeficit 100 80 = 20 := rfl
+
+/-- Concrete case: restoring 80 of a target of 100 scores 80
+percent. -/
+theorem restorationPercent_example : restorationPercent 100 80 = 80 := rfl
+
+/-- Concrete case: restoring 120 against a target of 100 still
+scores 100 percent, not more: the measure is capped at the target. -/
+theorem restorationPercent_example_cap :
+    restorationPercent 100 120 = 100 := rfl
+
+/-! ## Problem 45: Species range shift poleward
+
+Textbook rule: as the climate warms, species shift their ranges
+toward the poles, tracking the temperatures they are adapted to.
+The centre of the range moves poleward by a fixed shift for each
+decade of warming, so more decades move the centre further or leave
+it where it was, and the centre can never pass the pole itself,
+recorded here in tenths of a degree of latitude with the pole at
+900.
+-/
+
+/-- Centre of a species range after `decades` of warming: the
+starting latitude `start` plus `shiftPerDecade` tenths of a degree
+per decade, capped at the pole at 900 tenths of a degree. -/
+def rangeCentre (start shiftPerDecade decades : Nat) : Nat :=
+  min 900 (start + shiftPerDecade * decades)
+
+/-- The range centre never passes the pole. -/
+theorem rangeCentre_le_pole (start shiftPerDecade decades : Nat) :
+    rangeCentre start shiftPerDecade decades ≤ 900 :=
+  Nat.min_le_left _ _
+
+/-- The range centre never moves back toward the equator from where
+it started, provided it started at or below the pole. -/
+theorem rangeCentre_ge_start (start shiftPerDecade decades : Nat)
+    (h : start ≤ 900) :
+    start ≤ rangeCentre start shiftPerDecade decades := by
+  unfold rangeCentre
+  omega
+
+/-- With no decades of warming the range has not shifted yet. -/
+theorem rangeCentre_zero_decades (start shiftPerDecade : Nat) :
+    rangeCentre start shiftPerDecade 0 = min 900 start := by
+  simp [rangeCentre]
+
+/-- With a shift rate of zero the range never moves, however many
+decades pass. -/
+theorem rangeCentre_zero_shift (start decades : Nat) (h : start ≤ 900) :
+    rangeCentre start 0 decades = start := by
+  unfold rangeCentre
+  omega
+
+/-- More decades of warming never move the centre back: the centre
+is monotone in the number of decades. -/
+theorem rangeCentre_mono_decades (start shiftPerDecade decades₁
+    decades₂ : Nat) (h : decades₁ ≤ decades₂) :
+    rangeCentre start shiftPerDecade decades₁ ≤
+      rangeCentre start shiftPerDecade decades₂ := by
+  have h1 : shiftPerDecade * decades₁ ≤ shiftPerDecade * decades₂ :=
+    Nat.mul_le_mul_left shiftPerDecade h
+  unfold rangeCentre
+  omega
+
+/-- A faster shift rate never leaves the centre behind a slower one
+after the same number of decades. -/
+theorem rangeCentre_mono_shift (start shift₁ shift₂ decades : Nat)
+    (h : shift₁ ≤ shift₂) :
+    rangeCentre start shift₁ decades ≤
+      rangeCentre start shift₂ decades := by
+  have h1 : shift₁ * decades ≤ shift₂ * decades :=
+    Nat.mul_le_mul_right decades h
+  unfold rangeCentre
+  omega
+
+/-- Concrete case: a range centred at 500 tenths of a degree,
+shifting 15 tenths per decade, sits at 560 after 4 decades. -/
+theorem rangeCentre_example : rangeCentre 500 15 4 = 560 := rfl
+
+/-- Concrete case: the shift stops at the pole, a range centred at
+880 shifting 15 tenths per decade for 4 decades sits at 900, not
+940. -/
+theorem rangeCentre_example_pole : rangeCentre 880 15 4 = 900 := rfl
+
+/-! ## Problem 46: Ocean species depth shift
+
+Textbook rule: as surface waters warm, ocean species shift deeper,
+tracking the cooler water they are adapted to. A species moves
+deeper by a fixed depth shift for each decade of warming, so more
+decades move it deeper or leave it where it was, no warming leaves
+its depth unchanged, and its depth can never pass the greatest
+depth it can live at, its depth limit.
+-/
+
+/-- Depth of an ocean species after `decades` of warming: the
+starting depth `start` plus `shiftPerDecade` depth units per decade,
+capped at the species depth limit `depthLimit`. -/
+def speciesDepth (start shiftPerDecade decades depthLimit : Nat) : Nat :=
+  min depthLimit (start + shiftPerDecade * decades)
+
+/-- A species never shifts deeper than its depth limit. -/
+theorem speciesDepth_le_limit (start shiftPerDecade decades
+    depthLimit : Nat) :
+    speciesDepth start shiftPerDecade decades depthLimit ≤ depthLimit :=
+  Nat.min_le_left _ _
+
+/-- A species never shifts shallower than where it started, provided
+it started at or below its depth limit. -/
+theorem speciesDepth_ge_start (start shiftPerDecade decades
+    depthLimit : Nat) (h : start ≤ depthLimit) :
+    start ≤ speciesDepth start shiftPerDecade decades depthLimit := by
+  unfold speciesDepth
+  omega
+
+/-- With no decades of warming the species has not shifted yet. -/
+theorem speciesDepth_zero_decades (start shiftPerDecade depthLimit : Nat) :
+    speciesDepth start shiftPerDecade 0 depthLimit =
+      min depthLimit start := by
+  simp [speciesDepth]
+
+/-- With a shift rate of zero the species stays at its starting
+depth, however many decades pass. -/
+theorem speciesDepth_zero_shift (start decades depthLimit : Nat)
+    (h : start ≤ depthLimit) :
+    speciesDepth start 0 decades depthLimit = start := by
+  unfold speciesDepth
+  omega
+
+/-- More decades of warming never move the species shallower: its
+depth is monotone in the number of decades. -/
+theorem speciesDepth_mono_decades (start shiftPerDecade decades₁
+    decades₂ depthLimit : Nat) (h : decades₁ ≤ decades₂) :
+    speciesDepth start shiftPerDecade decades₁ depthLimit ≤
+      speciesDepth start shiftPerDecade decades₂ depthLimit := by
+  have h1 : shiftPerDecade * decades₁ ≤ shiftPerDecade * decades₂ :=
+    Nat.mul_le_mul_left shiftPerDecade h
+  unfold speciesDepth
+  omega
+
+/-- A faster depth shift rate never leaves the species shallower
+than a slower one after the same number of decades. -/
+theorem speciesDepth_mono_shift (start shift₁ shift₂ decades
+    depthLimit : Nat) (h : shift₁ ≤ shift₂) :
+    speciesDepth start shift₁ decades depthLimit ≤
+      speciesDepth start shift₂ decades depthLimit := by
+  have h1 : shift₁ * decades ≤ shift₂ * decades :=
+    Nat.mul_le_mul_right decades h
+  unfold speciesDepth
+  omega
+
+/-- Concrete case: a species at 200 depth units, shifting 25 units
+deeper per decade, sits at 300 after 4 decades. -/
+theorem speciesDepth_example : speciesDepth 200 25 4 1000 = 300 := rfl
+
+/-- Concrete case: the shift stops at the depth limit, a species at
+950 shifting 25 units per decade for 4 decades sits at its limit of
+1000, not 1050. -/
+theorem speciesDepth_example_limit :
+    speciesDepth 950 25 4 1000 = 1000 := rfl
 
 end Ecology.Core
