@@ -4,13 +4,13 @@
 [![Lean 4](https://img.shields.io/badge/Lean-v4.36.0-blue)](https://github.com/leanprover/lean4/releases/tag/v4.36.0)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Ecology in Lean: definitions for populations, food webs, diversity, and extinction risk, stated in Lean. This library holds Lean-checked proofs for its bench problems. 46 of its 48 bench proofs are standalone.
+Ecology in Lean: definitions for populations, food webs, diversity, and extinction risk, stated in Lean. This library holds Lean-checked proofs for its bench problems. 47 of its 48 bench proofs are standalone.
 
 ## Where it sits
 
 | **UPSTREAM** · [Mathlib](https://github.com/leanprover-community/mathlib4) ↑ |
 | --- |
-| Mathlib is the community mathematics library for Lean. This library does not import Mathlib. This library covers: probability and analysis. |
+| Mathlib is the community mathematics library for Lean. Mathlib covers many areas, including probability and analysis. This library does not import Mathlib. It uses Lean core only. |
 | **THIS PROGRAM** · [Science in Lean](https://github.com/richardsondx/science-in-lean) |
 | This library is one of the nine libraries of Science in Lean. The floor of ecology comes first. |
 | **ADJACENT** · [Physics in Lean](https://github.com/richardsondx/physics-in-lean) → · [Physlib](https://github.com/leanprover-community/physlib) → · [CSLib](https://github.com/leanprover/cslib) → · [lean-biology](https://github.com/richardsondx/lean-biology) → · [lean-climate-science](https://github.com/richardsondx/lean-climate-science) → |
